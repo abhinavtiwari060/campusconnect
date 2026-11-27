@@ -2,7 +2,16 @@ import axios from 'axios';
 
 export const AUTH_TOKEN_KEY = 'campusconnect_token';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
+function normalizeApiBaseUrl(rawValue) {
+  if (!rawValue) return '/api';
+  const trimmed = rawValue.trim().replace(/\/+$/, '');
+  if (/^https?:\/\//i.test(trimmed) && !/\/api$/i.test(trimmed)) {
+    return `${trimmed}/api`;
+  }
+  return trimmed;
+}
+
+const baseURL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 export const api = axios.create({
   baseURL,
