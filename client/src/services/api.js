@@ -53,6 +53,9 @@ export function extractApiError(error) {
       return `${error.response?.data?.message || 'Validation error'}: ${firstDetail}`;
     }
   }
+  if (error.response?.status === 405 && !import.meta.env.VITE_API_BASE_URL) {
+    return 'Backend API URL is not configured for this deployment. Set VITE_API_BASE_URL to your Express backend /api URL and redeploy.';
+  }
   if (error.response?.data?.message) {
     return error.response.data.message;
   }
