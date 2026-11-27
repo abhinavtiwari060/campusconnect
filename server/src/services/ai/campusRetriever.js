@@ -1,118 +1,109 @@
-const STOP_WORDS = new Set([
-  'the',
-  'and',
-  'for',
-  'are',
-  'was',
-  'were',
-  'with',
-  'that',
-  'this',
-  'from',
-  'what',
-  'where',
-  'when',
-  'how',
-  'can',
-  'could',
-  'would',
-  'should',
-  'who',
-  'about',
-  'there',
-  'available',
-  'campus',
-  'university',
-  'please',
-  'help',
-  'get',
-  'find',
-  'need',
-]);
+import {
+  CAMPUS_TOPICS,
+  STOP_WORDS,
+  classifyQueryIntent,
+  fuzzyTokenMatch,
+} from './intentClassifier.js';
 
-const QUERY_EXPANSIONS = {
-  library: ['library', 'books', 'reading', 'study'],
-  exam: ['examination', 'exam', 'hall', 'ticket', 'grade', 'transcript'],
-  examination: ['examination', 'exam', 'results'],
-  id: ['id', 'card', 'administrative', 'identity', 'records'],
-  card: ['id', 'card', 'administrative'],
-  wifi: ['it', 'support', 'network', 'eduroam'],
-  internet: ['it', 'support', 'network'],
-  it: ['it', 'support', 'network', 'computer'],
-  computer: ['computer', 'laboratories', 'labs'],
-  lab: ['computer', 'laboratories', 'labs'],
-  labs: ['computer', 'laboratories', 'labs'],
-  maintenance: ['maintenance', 'facilities', 'repair', 'electrical', 'plumbing'],
-  report: ['maintenance', 'complaint', 'report'],
-  issue: ['maintenance', 'complaint', 'repair'],
-  fee: ['accounts', 'fee', 'tuition', 'refund'],
-  fees: ['accounts', 'fee', 'tuition'],
-  accounts: ['accounts', 'fee'],
-  health: ['medical', 'health', 'facilities'],
-  medical: ['medical', 'health', 'facilities'],
-  cafeteria: ['cafeteria', 'facilities'],
-  sports: ['sports', 'facilities'],
+const TOPIC_TO_RECORD_TERMS = {
+  library: ['library', 'books', 'reading', 'study', 'knowledge commons'],
+  department: ['department', 'computer', 'laboratories', 'labs', 'administration'],
+  hostel: ['hostel', 'accommodation', 'dormitory', 'residence'],
+  canteen: ['cafeteria', 'canteen', 'food', 'dining'],
+  transport: ['transport', 'bus', 'shuttle', 'parking'],
+  admissions: ['administrative', 'student id', 'enrollment', 'bonafide'],
+  fees: ['accounts', 'fee', 'tuition', 'scholarship', 'refund'],
+  examination: ['examination', 'exam', 'grade', 'transcript', 'hall ticket'],
+  events: ['events', 'activity', 'sports', 'student activity'],
+  it_support: ['it support', 'network', 'wi-fi', 'eduroam', 'projector', 'email'],
+  maintenance: ['maintenance', 'facilities', 'electrical', 'plumbing', 'sanitation'],
+  medical: ['medical', 'health', 'first-aid', 'emergency'],
+  general: ['facilities', 'campus'],
 };
 
-function tokenizeQuery(message) {
-  const rawTokens = String(message || '')
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token.length >= 2 && !STOP_WORDS.has(token));
+function expandQueryTokens(classification) {
+  const tokens = new Set(
+    classification.correctedTokens.filter((t) => t.length >= 2 && !STOP_WORDS.has(t))
+  );
 
-  const expanded = new Set(rawTokens);
-  for (const token of rawTokens) {
-    const aliases = QUERY_EXPANSIONS[token];
-    if (aliases) {
-      aliases.forEach((alias) => expanded.add(alias));
+  for (const { topic } of classification.matchedTopics) {
+    const topicTerms = CAMPUS_TOPICS[topic] || [];
+    const recordTerms = TOPIC_TO_RECORD_TERMS[topic] || [];
+    for (const term of [...topicTerms, ...recordTerms]) {
+      term
+        .toLowerCase()
+        .split(/\s+/)
+        .forEach((w) => {
+          if (w.length >= 2 && !STOP_WORDS.has(w)) tokens.add(w);
+        });
     }
   }
-  return Array.from(expanded);
+
+  return Array.from(tokens);
 }
 
 /**
- * Retrieves the most relevant CampusInfo records for a student question.
+ * Retrieves the most relevant CampusInfo records for a student question
+ * using normalized tokens, synonyms, and fuzzy matching.
  */
 export function retrieveRelevantCampusInfo({ message = '', campusInfoList = [] }) {
   if (!Array.isArray(campusInfoList) || campusInfoList.length === 0) {
     return [];
   }
 
-  const lowerMsg = String(message).toLowerCase();
-  const isBroadOverviewQuery =
-    lowerMsg.includes('what facilities') ||
-    lowerMsg.includes('all facilities') ||
-    lowerMsg.includes('services available') ||
-    lowerMsg.includes('campus services');
-
-  if (isBroadOverviewQuery) {
+  const classification = classifyQueryIntent(message);
+  if (classification.isBroadOverview) {
     return campusInfoList.slice(0, 8);
   }
 
-  const tokens = tokenizeQuery(message);
+  const directTokens = new Set(
+    classification.contentTokens.filter((t) => t.length >= 2)
+  );
+  const tokens = expandQueryTokens(classification);
   if (tokens.length === 0) {
     return [];
   }
 
   const scored = campusInfoList
     .map((item) => {
-      const titleAndCat = `${item.title || ''} ${item.category || ''}`;
-      const bodyFields = `${item.description || ''} ${item.location || ''} ${item.timings || ''} ${item.contactInformation || ''}`;
+      const titleAndCat = `${item.title || ''} ${item.category || ''}`.toLowerCase();
+      const bodyFields = `${item.description || ''} ${item.location || ''} ${item.timings || ''} ${item.contactInformation || ''}`.toLowerCase();
+
+      const titleWords = titleAndCat.split(/[^a-z0-9]+/).filter((w) => w.length >= 2);
+      const bodyWords = bodyFields.split(/[^a-z0-9]+/).filter((w) => w.length >= 2);
 
       let score = 0;
       for (const token of tokens) {
+        const isDirect = directTokens.has(token);
         const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`\\b${escaped}\\b`, 'i');
-        if (regex.test(titleAndCat)) score += 3;
-        else if (regex.test(bodyFields)) score += 1;
+        const exactRegex = new RegExp(`\\b${escaped}\\b`, 'i');
+
+        if (exactRegex.test(titleAndCat)) {
+          score += isDirect ? 5 : 2.5;
+        } else if (titleWords.some((w) => fuzzyTokenMatch(token, w))) {
+          score += isDirect ? 3.5 : 2;
+        } else if (exactRegex.test(bodyFields)) {
+          score += isDirect ? 2 : 1;
+        } else if (bodyWords.some((w) => fuzzyTokenMatch(token, w))) {
+          score += isDirect ? 1.5 : 0.75;
+        }
       }
 
       return { item, score };
     })
     .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 4)
-    .map((entry) => entry.item);
+    .sort((a, b) => b.score - a.score);
 
-  return scored;
+  if (scored.length === 0) {
+    return [];
+  }
+
+  const topScore = scored[0].score;
+  // Filter out weak incidental matches when there is a strong primary match
+  const filtered =
+    topScore >= 6
+      ? scored.filter((entry) => entry.score >= topScore * 0.45)
+      : scored;
+
+  return filtered.slice(0, 4).map((entry) => entry.item);
 }

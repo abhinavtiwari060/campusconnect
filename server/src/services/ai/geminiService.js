@@ -11,8 +11,136 @@ import {
 } from './ruleBasedFallback.js';
 import { retrieveRelevantCampusInfo } from './campusRetriever.js';
 
-const DEFAULT_TIMEOUT_MS = 12000;
 const SUPPORTED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const FALLBACK_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+
+function getCandidateModels(useFallbackModels) {
+  if (!useFallbackModels) {
+    return [env.geminiModel];
+  }
+  return Array.from(new Set([env.geminiModel, ...FALLBACK_GEMINI_MODELS].filter(Boolean)));
+}
+
+async function generateWithModelFallback({
+  client,
+  contents,
+  config,
+  timeoutMs,
+  useFallbackModels,
+  operationLabel,
+}) {
+  const models = getCandidateModels(useFallbackModels);
+  let lastError = null;
+
+  for (let i = 0; i < models.length; i += 1) {
+    const modelName = models[i];
+    const startedAt = Date.now();
+    try {
+      const response = await withTimeout(
+        client.models.generateContent({
+          model: modelName,
+          contents,
+          config,
+        }),
+        timeoutMs
+      );
+      return { response, modelUsed: modelName, elapsedMs: Date.now() - startedAt };
+    } catch (error) {
+      lastError = error;
+      const elapsedMs = Date.now() - startedAt;
+      const classified = classifyGeminiError(error);
+      const status = error?.status || error?.statusCode || 'N/A';
+
+      console.warn(
+        `[ai] ${operationLabel} error (model=${modelName}, status=${status}, type=${classified.errorType}, elapsed=${elapsedMs}ms): ${error.message}`
+      );
+
+      const canRetryNextModel =
+        i < models.length - 1 &&
+        [
+          'quota_exceeded',
+          'model_unavailable',
+          'service_unavailable',
+          'network_timeout',
+        ].includes(classified.errorType);
+
+      if (!canRetryNextModel) {
+        throw error;
+      }
+    }
+  }
+
+  throw lastError;
+}
+
+/**
+ * Lightweight circuit breaker to avoid repeated blocking Gemini calls
+ * when quota is exhausted, API key is invalid, model is unavailable,
+ * or consecutive timeouts occur.
+ */
+const circuitState = {
+  openUntil: 0,
+  consecutiveTimeouts: 0,
+  lastErrorType: null,
+  lastNotice: '',
+  quotaExhausted: false,
+};
+
+export function resetGeminiCircuitBreaker() {
+  circuitState.openUntil = 0;
+  circuitState.consecutiveTimeouts = 0;
+  circuitState.lastErrorType = null;
+  circuitState.lastNotice = '';
+  circuitState.quotaExhausted = false;
+}
+
+export function getGeminiCircuitState() {
+  return {
+    isOpen: Date.now() < circuitState.openUntil,
+    openUntil: circuitState.openUntil,
+    consecutiveTimeouts: circuitState.consecutiveTimeouts,
+    lastErrorType: circuitState.lastErrorType,
+  };
+}
+
+function recordGeminiSuccess() {
+  resetGeminiCircuitBreaker();
+}
+
+function recordGeminiFailure(classified) {
+  const cooldownMs = env.geminiCooldownMs || 60000;
+
+  if (
+    classified.errorType === 'quota_exceeded' ||
+    classified.errorType === 'invalid_api_key' ||
+    classified.errorType === 'model_unavailable'
+  ) {
+    circuitState.openUntil = Date.now() + cooldownMs;
+    circuitState.lastErrorType = classified.errorType;
+    circuitState.lastNotice = classified.notice;
+    circuitState.quotaExhausted = classified.quotaExhausted;
+    console.warn(
+      `[ai] Gemini circuit breaker opened for ${cooldownMs}ms due to ${classified.errorType}.`
+    );
+    return;
+  }
+
+  if (
+    classified.errorType === 'network_timeout' ||
+    classified.errorType === 'service_unavailable'
+  ) {
+    circuitState.consecutiveTimeouts += 1;
+    if (circuitState.consecutiveTimeouts >= 2) {
+      circuitState.openUntil = Date.now() + cooldownMs;
+      circuitState.lastErrorType = classified.errorType;
+      circuitState.lastNotice = classified.notice;
+      circuitState.quotaExhausted = false;
+      console.warn(
+        `[ai] Gemini circuit breaker opened for ${cooldownMs}ms after ${circuitState.consecutiveTimeouts} consecutive ${classified.errorType} errors.`
+      );
+    }
+  }
+}
 
 export function classifyGeminiError(error) {
   const status = error?.status || error?.statusCode || error?.code;
@@ -124,7 +252,7 @@ function parseJsonResponse(rawText) {
   return JSON.parse(cleaned);
 }
 
-function withTimeout(promise, timeoutMs = DEFAULT_TIMEOUT_MS) {
+function withTimeout(promise, timeoutMs = env.geminiTimeoutMs || 8000) {
   let timerId;
   const timeoutPromise = new Promise((_, reject) => {
     timerId = setTimeout(() => {
@@ -149,7 +277,6 @@ function normalizeDepartment(rawDepartment, fallbackDepartment) {
   );
   if (exact) return exact;
 
-  // Map common variations cleanly without inventing unrelated departments
   const lower = trimmed.toLowerCase();
   if (lower.includes('it') || lower.includes('network') || lower.includes('av')) {
     return 'IT Support';
@@ -234,7 +361,11 @@ export async function analyzeComplaintWithAi(
   },
   options = {}
 ) {
-  const { clientOverride = null, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
+  const {
+    clientOverride = null,
+    timeoutMs = env.geminiTimeoutMs || 8000,
+    useCircuitBreaker = !clientOverride,
+  } = options;
 
   if (imageFile && !SUPPORTED_IMAGE_MIME_TYPES.has(imageFile.mimetype)) {
     return analyzeComplaintFallback({
@@ -261,6 +392,24 @@ export async function analyzeComplaintWithAi(
       notice:
         'Gemini API key is not configured on the server; rule-based analysis was used.',
       quotaExhausted: false,
+    });
+  }
+
+  if (useCircuitBreaker && Date.now() < circuitState.openUntil) {
+    console.info(
+      `[ai] Skipping Gemini complaint analysis (circuit open: ${circuitState.lastErrorType}); serving rule-based fallback.`
+    );
+    return analyzeComplaintFallback({
+      title,
+      description,
+      category,
+      location,
+      hasImage: Boolean(imageFile),
+      errorType: circuitState.lastErrorType || 'service_unavailable',
+      quotaExhausted: circuitState.quotaExhausted,
+      notice:
+        circuitState.lastNotice ||
+        'Gemini AI temporarily bypassed during cooldown; rule-based analysis was used.',
     });
   }
 
@@ -292,29 +441,38 @@ export async function analyzeComplaintWithAi(
     });
   }
 
+  const startedAt = Date.now();
   try {
-    const response = await withTimeout(
-      client.models.generateContent({
-        model: env.geminiModel,
-        contents,
-        config: {
-          responseMimeType: 'application/json',
-        },
-      }),
-      timeoutMs
-    );
+    const { response, modelUsed } = await generateWithModelFallback({
+      client,
+      contents,
+      config: {
+        responseMimeType: 'application/json',
+      },
+      timeoutMs,
+      useFallbackModels: !clientOverride,
+      operationLabel: 'Complaint analysis',
+    });
 
     const parsed = parseJsonResponse(response?.text);
-    return validateAndNormalizeAiPayload(parsed, {
+    const normalized = validateAndNormalizeAiPayload(parsed, {
       title,
       description,
       category,
       location,
       hasImage: Boolean(imageFile),
     });
+    normalized.model = modelUsed;
+    normalized.notice = `Analyzed using ${modelUsed}.`;
+    if (useCircuitBreaker) recordGeminiSuccess();
+    return normalized;
   } catch (error) {
+    const elapsedMs = Date.now() - startedAt;
     const classified = classifyGeminiError(error);
-    console.warn(`[ai] Complaint analysis fallback (${classified.errorType}): ${error.message}`);
+    console.warn(
+      `[ai] Complaint analysis fallback (${classified.errorType}, model=${env.geminiModel}, elapsed=${elapsedMs}ms): ${error.message}`
+    );
+    if (useCircuitBreaker) recordGeminiFailure(classified);
 
     return analyzeComplaintFallback({
       title,
@@ -333,7 +491,12 @@ export async function chatWithCampusAssistant(
   { message, history = [], campusInfoList = [] },
   options = {}
 ) {
-  const { clientOverride = null, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
+  const {
+    clientOverride = null,
+    timeoutMs = env.geminiTimeoutMs || 8000,
+    useCircuitBreaker = !clientOverride,
+  } = options;
+
   const retrievedInfo = retrieveRelevantCampusInfo({ message, campusInfoList });
   const retrievedSources = retrievedInfo.map((item) => ({
     title: item.title,
@@ -352,6 +515,21 @@ export async function chatWithCampusAssistant(
       notice:
         'Gemini API key is not configured on the server; used rule-based campus assistant fallback.',
       quotaExhausted: false,
+    });
+  }
+
+  if (useCircuitBreaker && Date.now() < circuitState.openUntil) {
+    console.info(
+      `[ai] Skipping Gemini chat call (circuit open: ${circuitState.lastErrorType}); serving rule-based fallback.`
+    );
+    return chatAssistantFallback({
+      message,
+      campusInfoList,
+      retrievedInfo,
+      quotaExhausted: circuitState.quotaExhausted,
+      notice:
+        circuitState.lastNotice ||
+        'Gemini AI temporarily bypassed during cooldown; rule-based fallback was used.',
     });
   }
 
@@ -390,36 +568,43 @@ export async function chatWithCampusAssistant(
     .filter(Boolean)
     .join('\n');
 
+  const startedAt = Date.now();
   try {
-    const response = await withTimeout(
-      client.models.generateContent({
-        model: env.geminiModel,
-        contents: userPrompt,
-        config: {
-          systemInstruction,
-        },
-      }),
-      timeoutMs
-    );
+    const { response, modelUsed } = await generateWithModelFallback({
+      client,
+      contents: userPrompt,
+      config: {
+        systemInstruction,
+      },
+      timeoutMs,
+      useFallbackModels: !clientOverride,
+      operationLabel: 'Assistant chat',
+    });
 
     const replyText = (response?.text || '').trim();
     if (!replyText) {
       throw new Error('Empty response received from Gemini.');
     }
 
+    if (useCircuitBreaker) recordGeminiSuccess();
+
     return {
       reply: replyText,
       source: 'gemini',
       analysisLabel: 'Gemini AI',
-      model: env.geminiModel,
+      model: modelUsed,
       fallbackUsed: false,
       quotaExhausted: false,
-      notice: `Answered using ${env.geminiModel} with ${retrievedInfo.length} retrieved directory record(s).`,
+      notice: `Answered using ${modelUsed} with ${retrievedInfo.length} retrieved directory record(s).`,
       retrievedSources,
     };
   } catch (error) {
+    const elapsedMs = Date.now() - startedAt;
     const classified = classifyGeminiError(error);
-    console.warn(`[ai] Assistant chat fallback (${classified.errorType}): ${error.message}`);
+    console.warn(
+      `[ai] Assistant chat fallback (${classified.errorType}, model=${env.geminiModel}, elapsed=${elapsedMs}ms): ${error.message}`
+    );
+    if (useCircuitBreaker) recordGeminiFailure(classified);
 
     return chatAssistantFallback({
       message,
