@@ -50,6 +50,15 @@ export function createApp() {
     app.use('/uploads', express.static(env.uploadDir));
   }
 
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      service: 'CampusConnect AI API',
+      status: 'running',
+      healthCheck: '/api/health',
+    });
+  });
+
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/complaints', complaintRoutes);
