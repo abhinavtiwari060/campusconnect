@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 process.env.NODE_ENV = 'test';
+process.env.GEMINI_API_KEY = '';
 
 const { SAMPLE_CAMPUS_INFO } = await import('../src/scripts/seedCampusInfo.js');
 const { retrieveRelevantCampusInfo } = await import(

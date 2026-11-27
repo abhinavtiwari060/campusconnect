@@ -14,28 +14,34 @@ import healthRoutes from './routes/healthRoutes.js';
 import lostFoundRoutes from './routes/lostFoundRoutes.js';
 import { AppError } from './utils/AppError.js';
 
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin) {
+      return callback(null, true);
+    }
+    const normalized = origin.trim().replace(/\/+$/, '');
+    if (env.allowedOrigins.includes(normalized)) {
+      return callback(null, true);
+    }
+    return callback(new AppError('Origin not allowed by CORS policy.', 403));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  optionsSuccessStatus: 204,
+};
+
 export function createApp() {
   const app = express();
+  const corsMiddleware = cors(corsOptions);
+
+  // Execute CORS before Helmet, static assets, routes, auth middleware, and error handlers
+  app.use(corsMiddleware);
+  app.options('*', corsMiddleware);
 
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
-    })
-  );
-
-  app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin) {
-          return callback(null, true);
-        }
-        const normalized = origin.replace(/\/+$/, '');
-        if (env.allowedOrigins.includes(normalized)) {
-          return callback(null, true);
-        }
-        return callback(new AppError('Origin not allowed by CORS policy.', 403));
-      },
-      credentials: true,
     })
   );
 

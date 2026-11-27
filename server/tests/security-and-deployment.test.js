@@ -52,20 +52,51 @@ describe('Phase 9 Security, Upload Limits & CORS Verification', () => {
     });
   });
 
-  it('enforces CORS origin allowlist', async () => {
-    const allowedRes = await fetch(`${baseUrl}/api/health`, {
-      headers: { Origin: env.clientOrigin },
-    });
-    assert.equal(allowedRes.status, 200);
-    assert.equal(
-      allowedRes.headers.get('access-control-allow-origin'),
-      env.clientOrigin
-    );
+  it('enforces CORS origin allowlist and handles OPTIONS preflight for Vercel and localhost', async () => {
+    for (const allowedOrigin of [
+      'https://campusconnect-phi-lime.vercel.app',
+      'http://localhost:5173',
+    ]) {
+      const preflightRes = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: allowedOrigin,
+          'Access-Control-Request-Method': 'POST',
+          'Access-Control-Request-Headers': 'Content-Type, Authorization',
+        },
+      });
+      assert.equal(preflightRes.status, 204);
+      assert.equal(
+        preflightRes.headers.get('access-control-allow-origin'),
+        allowedOrigin
+      );
+      assert.equal(
+        preflightRes.headers.get('access-control-allow-credentials'),
+        'true'
+      );
+      const methods = preflightRes.headers.get('access-control-allow-methods') || '';
+      for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
+        assert.ok(methods.includes(method), `Missing allowed method ${method}`);
+      }
+      const headers = preflightRes.headers.get('access-control-allow-headers') || '';
+      assert.match(headers, /Content-Type/i);
+      assert.match(headers, /Authorization/i);
+
+      const allowedRes = await fetch(`${baseUrl}/api/health`, {
+        headers: { Origin: allowedOrigin },
+      });
+      assert.equal(allowedRes.status, 200);
+      assert.equal(
+        allowedRes.headers.get('access-control-allow-origin'),
+        allowedOrigin
+      );
+    }
 
     const blockedRes = await fetch(`${baseUrl}/api/health`, {
       headers: { Origin: 'https://unauthorized-origin.example.com' },
     });
     assert.equal(blockedRes.status, 403);
+    assert.equal(blockedRes.headers.get('access-control-allow-origin'), null);
   });
 
   it('rejects missing, malformed, and expired JWT tokens with 401', async () => {

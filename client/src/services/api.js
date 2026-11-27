@@ -16,6 +16,7 @@ const baseURL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 export const api = axios.create({
   baseURL,
   timeout: 15000,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -46,9 +47,8 @@ api.interceptors.response.use(
 export function resolveUploadUrl(imageUrl) {
   if (!imageUrl) return '';
   if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
-  const apiBase = import.meta.env.VITE_API_BASE_URL;
-  if (apiBase && /^https?:\/\//i.test(apiBase)) {
-    const origin = apiBase.replace(/\/api\/?$/, '');
+  if (/^https?:\/\//i.test(baseURL)) {
+    const origin = baseURL.replace(/\/api$/i, '');
     return `${origin}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
   }
   return imageUrl;

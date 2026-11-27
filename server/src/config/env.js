@@ -13,16 +13,30 @@ const parsePositiveNumber = (value, fallback) => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 };
 
-const rawOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://campusconnect-phi-lime.vercel.app',
+  'http://localhost:5173',
+];
+
+const envOrigins = (process.env.CLIENT_ORIGIN || '')
   .split(',')
-  .map((origin) => origin.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+  .map((origin) =>
+    origin
+      .trim()
+      .replace(/^['"]|['"]$/g, '')
+      .replace(/\/+$/, '')
+  )
+  .filter((origin) => origin && origin !== '*');
+
+const allowedOrigins = Array.from(
+  new Set([...DEFAULT_ALLOWED_ORIGINS, ...envOrigins])
+);
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: parsePositiveNumber(process.env.PORT, 5000),
-  clientOrigin: rawOrigins[0] || 'http://localhost:5173',
-  allowedOrigins: rawOrigins,
+  clientOrigin: envOrigins[0] || DEFAULT_ALLOWED_ORIGINS[0],
+  allowedOrigins,
   mongodbUri: (process.env.MONGODB_URI || '').trim(),
   jwtSecret: (process.env.JWT_SECRET || '').trim(),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
