@@ -23,15 +23,15 @@ import {
 
 const STATUS_COLORS = {
   Pending: '#d97706',
-  Assigned: '#0284c7',
-  'In Progress': '#1d4ed8',
+  Assigned: '#fb923c',
+  'In Progress': '#f97316',
   Resolved: '#059669',
 };
 
 const PRIORITY_COLORS = {
-  Low: '#64748b',
-  Medium: '#1d4ed8',
-  High: '#d97706',
+  Low: '#94a3b8',
+  Medium: '#f97316',
+  High: '#ea580c',
   Critical: '#dc2626',
 };
 
@@ -42,37 +42,30 @@ export function PerformanceMetricsRow({ performance }) {
     {
       label: 'Avg Resolution Time',
       value: `${performance.averageResolutionHours ?? 0} hrs`,
-      hint: 'Calculated from resolved timestamps',
     },
     {
-      label: 'Unresolved Complaints',
+      label: 'Unresolved',
       value: performance.unresolvedCount ?? 0,
-      hint: 'Pending + Assigned + In Progress',
     },
     {
-      label: 'Top Reported Category',
+      label: 'Top Category',
       value: performance.mostFrequentCategory || 'N/A',
-      hint: 'Highest intake volume',
     },
     {
       label: 'Resolution Rate',
       value: `${performance.resolutionPercentage ?? 0}%`,
-      hint: 'Resolved out of total complaints',
     },
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map((metric) => (
         <Card key={metric.label}>
-          <CardContent className="space-y-1 p-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-              {metric.label}
-            </p>
-            <p className="truncate text-xl font-bold tracking-tight text-slate-900">
+          <CardContent className="space-y-0.5 px-4 py-3.5">
+            <p className="text-xs font-medium text-slate-500">{metric.label}</p>
+            <p className="truncate text-lg font-semibold tracking-tight text-slate-900">
               {metric.value}
             </p>
-            <p className="text-xs text-slate-500">{metric.hint}</p>
           </CardContent>
         </Card>
       ))}
@@ -84,24 +77,24 @@ export function CategoryBarChart({ data = [] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Complaints by Category</CardTitle>
-        <CardDescription>Open vs resolved tickets per category</CardDescription>
+        <CardTitle>By Category</CardTitle>
+        <CardDescription>Open vs resolved per category</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis dataKey="category" tick={{ fontSize: 11, fill: '#64748b' }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="open" name="Open" fill="#1d4ed8" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="open" name="Open" fill="#f97316" radius={[4, 4, 0, 0]} />
               <Bar
                 dataKey="resolved"
                 name="Resolved"
-                fill="#0f172a"
-                radius={[6, 6, 0, 0]}
+                fill="#475569"
+                radius={[4, 4, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -115,18 +108,18 @@ export function PriorityBarChart({ data = [] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Complaints by Priority</CardTitle>
-        <CardDescription>Severity breakdown across Low, Medium, High, Critical</CardDescription>
+        <CardTitle>By Priority</CardTitle>
+        <CardDescription>Severity breakdown</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="priority" tick={{ fontSize: 12, fill: '#64748b' }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+              <XAxis dataKey="priority" tick={{ fontSize: 11, fill: '#64748b' }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
               <Tooltip />
-              <Bar dataKey="count" name="Complaints" radius={[6, 6, 0, 0]}>
+              <Bar dataKey="count" name="Complaints" radius={[4, 4, 0, 0]}>
                 {data.map((entry) => (
                   <Cell
                     key={entry.priority}
@@ -146,24 +139,24 @@ export function MonthlyTrendChart({ data = [] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Monthly Complaint Trends</CardTitle>
-        <CardDescription>Monthly reported vs resolved complaints</CardDescription>
+        <CardTitle>Monthly Trends</CardTitle>
+        <CardDescription>Reported vs resolved over time</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748b' }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
               <Tooltip />
               <Legend />
               <Area
                 type="monotone"
                 dataKey="reported"
                 name="Reported"
-                stroke="#1d4ed8"
-                fill="#dbeafe"
+                stroke="#f97316"
+                fill="#ffedd5"
                 strokeWidth={2}
               />
               <Area
@@ -186,24 +179,24 @@ export function DepartmentVolumeChart({ data = [] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Department-Wise Complaints</CardTitle>
-        <CardDescription>Active vs resolved workload per department</CardDescription>
+        <CardTitle>By Department</CardTitle>
+        <CardDescription>Active vs resolved workload</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis dataKey="department" tick={{ fontSize: 11, fill: '#64748b' }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="active" name="Active" fill="#d97706" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="active" name="Active" fill="#f97316" radius={[4, 4, 0, 0]} />
               <Bar
                 dataKey="resolved"
                 name="Resolved"
-                fill="#0f172a"
-                radius={[6, 6, 0, 0]}
+                fill="#475569"
+                radius={[4, 4, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -217,11 +210,11 @@ export function StatusDistributionChart({ data = [] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Complaint Status Distribution</CardTitle>
-        <CardDescription>Pending, Assigned, In Progress, and Resolved share</CardDescription>
+        <CardTitle>Status Distribution</CardTitle>
+        <CardDescription>Current ticket states</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -230,8 +223,8 @@ export function StatusDistributionChart({ data = [] }) {
                 nameKey="status"
                 cx="50%"
                 cy="50%"
-                innerRadius={55}
-                outerRadius={90}
+                innerRadius={50}
+                outerRadius={82}
                 paddingAngle={3}
               >
                 {data.map((entry) => (

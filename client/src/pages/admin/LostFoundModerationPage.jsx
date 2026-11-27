@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Flag, PackageSearch, RefreshCw, Trash2 } from 'lucide-react';
 import { PageStateSkeleton } from '../../components/common/PageStateSkeleton.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -45,35 +44,31 @@ export function LostFoundModerationPage() {
         'Removed by administrator moderation review.'
       );
       setItems((prev) => prev.map((it) => (it._id === id ? res.item : it)));
-      setNotice('Listing removed from student visibility.');
+      setNotice('Listing removed.');
     } catch (err) {
       setError(extractApiError(err));
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Lost &amp; Found Moderation
-            </h1>
-            <Badge variant="info">Optional Module</Badge>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            Review flagged listings and remove inappropriate posts from student view.
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Lost &amp; Found Moderation
+          </h1>
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            Review flagged listings and remove inappropriate posts.
           </p>
         </div>
 
-        <Button variant="outline" onClick={loadItems} loading={loading}>
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+        <Button size="sm" variant="outline" onClick={loadItems} loading={loading}>
           Refresh
         </Button>
       </div>
 
       {notice && (
-        <Alert variant="success" title="Moderation Action Completed">
+        <Alert variant="success" title="Updated">
           {notice}
         </Alert>
       )}
@@ -87,72 +82,67 @@ export function LostFoundModerationPage() {
 
       {!loading && items.length === 0 && (
         <EmptyState
-          icon={PackageSearch}
-          title="No Lost & Found listings yet"
-          description="Student lost and found postings will appear here for moderation."
+          title="No listings yet"
+          description="Student Lost & Found posts will appear here."
         />
       )}
 
       {!loading && items.length > 0 && (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <table className="w-full min-w-[680px] text-left text-[13px]">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-6 py-3.5">Item</th>
-                  <th className="px-6 py-3.5">Location &amp; Reporter</th>
-                  <th className="px-6 py-3.5">Flags</th>
-                  <th className="px-6 py-3.5">Moderation</th>
-                  <th className="px-6 py-3.5 text-right">Action</th>
+                  <th className="px-4 py-2.5">Item</th>
+                  <th className="px-4 py-2.5">Location &amp; Reporter</th>
+                  <th className="px-4 py-2.5">Flags</th>
+                  <th className="px-4 py-2.5">Status</th>
+                  <th className="px-4 py-2.5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
                 {items.map((item) => (
-                  <tr key={item._id} className="hover:bg-slate-50/80">
-                    <td className="px-6 py-4">
+                  <tr key={item._id} className="hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <Badge variant={item.itemType === 'Found' ? 'success' : 'warning'}>
                           {item.itemType}
                         </Badge>
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-medium text-slate-900">
                           {item.itemName}
                         </span>
                       </div>
-                      <p className="mt-1 line-clamp-1 text-xs text-slate-500">
+                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
                         {item.description}
                       </p>
                     </td>
-                    <td className="px-6 py-4 text-xs text-slate-600">
+                    <td className="px-4 py-3 text-xs text-slate-600">
                       <p className="font-medium text-slate-800">{item.location}</p>
-                      <p className="mt-0.5 text-slate-500">
+                      <p className="text-slate-500">
                         {item.reporterDisplayName} &middot; {formatDateTime(item.createdAt)}
                       </p>
                     </td>
-                    <td className="px-6 py-4 text-xs">
+                    <td className="px-4 py-3 text-xs">
                       {item.flagCount > 0 ? (
-                        <Badge variant="danger">
-                          <Flag className="h-3 w-3" aria-hidden="true" />
-                          {item.flagCount} flag(s)
-                        </Badge>
+                        <Badge variant="danger">{item.flagCount} flag(s)</Badge>
                       ) : (
                         <span className="text-slate-400">0</span>
                       )}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3">
                       <Badge
                         variant={item.moderationStatus === 'Removed' ? 'danger' : 'success'}
                       >
                         {item.moderationStatus || 'Active'}
                       </Badge>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 py-3 text-right">
                       {item.moderationStatus !== 'Removed' ? (
                         <Button
                           size="sm"
                           variant="danger"
                           onClick={() => handleRemove(item._id)}
                         >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           Remove
                         </Button>
                       ) : (

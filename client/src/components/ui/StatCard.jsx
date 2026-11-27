@@ -1,35 +1,25 @@
 import { Card, CardContent } from './Card.jsx';
 
-const TONE_CLASSES = {
-  navy: 'bg-slate-900 text-white',
-  blue: 'bg-blue-50 text-blue-700',
-  amber: 'bg-amber-50 text-amber-700',
-  emerald: 'bg-emerald-50 text-emerald-700',
-  red: 'bg-red-50 text-red-700',
+const ACCENT_CLASSES = {
+  orange: 'border-l-2 border-l-orange-500',
+  amber: 'border-l-2 border-l-amber-500',
+  emerald: 'border-l-2 border-l-emerald-500',
+  red: 'border-l-2 border-l-red-500',
+  neutral: '',
 };
 
-export function StatCard({ label, value, subtitle, icon: Icon, tone = 'blue' }) {
+export function StatCard({ label, value, subtitle, tone = 'neutral' }) {
+  const accent =
+    tone === 'navy' || tone === 'blue' || tone === 'orange'
+      ? ACCENT_CLASSES.orange
+      : ACCENT_CLASSES[tone] || '';
+
   return (
-    <Card>
-      <CardContent className="flex items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-            {label}
-          </p>
-          <p className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {value}
-          </p>
-          {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
-        </div>
-        {Icon && (
-          <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-              TONE_CLASSES[tone] || TONE_CLASSES.blue
-            }`}
-          >
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </div>
-        )}
+    <Card className={accent}>
+      <CardContent className="space-y-1 px-4 py-3.5">
+        <p className="text-xs font-medium text-slate-500">{label}</p>
+        <p className="text-xl font-semibold tracking-tight text-slate-900">{value}</p>
+        {subtitle && <p className="text-[11px] text-slate-400">{subtitle}</p>}
       </CardContent>
     </Card>
   );

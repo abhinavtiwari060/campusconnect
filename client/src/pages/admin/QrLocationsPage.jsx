@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, Download, QrCode, RefreshCw } from 'lucide-react';
 import { PageStateSkeleton } from '../../components/common/PageStateSkeleton.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -43,29 +42,24 @@ export function QrLocationsPage() {
       setCopiedCode(loc.code);
       setTimeout(() => setCopiedCode(''), 2000);
     } catch {
-      setError('Clipboard copy failed in this browser.');
+      setError('Clipboard copy failed.');
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              QR Location Codes
-            </h1>
-            <Badge variant="info">Optional Module</Badge>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            Cryptographically signed campus QR posters that pre-fill verified location
-            details when scanned.
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            QR Location Codes
+          </h1>
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            Signed QR posters that pre-fill campus location details when scanned.
           </p>
         </div>
 
-        <Button variant="outline" onClick={loadLocations} loading={loading}>
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          Refresh Codes
+        <Button size="sm" variant="outline" onClick={loadLocations} loading={loading}>
+          Refresh
         </Button>
       </div>
 
@@ -78,13 +72,13 @@ export function QrLocationsPage() {
       )}
 
       {!loading && !error && (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {locations.map((loc) => (
             <Card key={loc.code}>
               <CardHeader>
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle>{loc.name}</CardTitle>
-                  <Badge variant="neutral" className="font-mono text-[11px]">
+                  <Badge variant="neutral" className="font-mono">
                     {loc.code}
                   </Badge>
                 </div>
@@ -92,44 +86,29 @@ export function QrLocationsPage() {
                   {loc.building} &middot; {loc.zone}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <CardContent className="space-y-3">
+                <div className="flex justify-center rounded-lg border border-slate-200 bg-slate-50 p-3">
                   <img
                     src={loc.qrDataUrl}
                     alt={`QR code for ${loc.name}`}
-                    className="h-44 w-44 rounded-lg bg-white p-1.5 shadow-2xs"
+                    className="h-40 w-40 rounded bg-white p-1"
                   />
                 </div>
 
-                <p className="truncate rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-[11px] text-slate-600">
+                <p className="truncate rounded-md bg-slate-100 px-2.5 py-1.5 font-mono text-[11px] text-slate-600">
                   {loc.reportUrl}
                 </p>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleCopy(loc)}
-                  >
-                    {copiedCode === loc.code ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        Copy Link
-                      </>
-                    )}
+                  <Button size="sm" variant="outline" onClick={() => handleCopy(loc)}>
+                    {copiedCode === loc.code ? 'Copied' : 'Copy Link'}
                   </Button>
 
                   <a
                     href={loc.qrDataUrl}
                     download={`campusconnect-${loc.code.toLowerCase()}.png`}
-                    className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800"
+                    className="inline-flex h-8 items-center justify-center rounded-lg bg-orange-500 px-3 text-xs font-medium text-white transition-colors hover:bg-orange-600"
                   >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Download
                   </a>
                 </div>
@@ -137,18 +116,6 @@ export function QrLocationsPage() {
             </Card>
           ))}
         </div>
-      )}
-
-      {!loading && !error && locations.length > 0 && (
-        <Alert variant="info" title="Tamper-Proof Location Verification">
-          <div className="flex items-center gap-2">
-            <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              Each QR URL carries an HMAC-signed token validated on the backend before
-              accepting complaints.
-            </span>
-          </div>
-        </Alert>
       )}
     </div>
   );

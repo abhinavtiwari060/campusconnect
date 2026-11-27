@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Building, Eye, EyeOff, GraduationCap, Lock, Mail, User } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Alert } from '../components/ui/Alert.jsx';
-import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import {
   Card,
@@ -89,38 +88,30 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md">
+    <div className="mx-auto flex max-w-6xl items-center justify-center px-4 py-10 sm:px-6">
+      <div className="w-full max-w-sm">
         <Card>
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-700 text-white">
-              <GraduationCap className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="mb-2 flex justify-center">
-              <Badge variant="info">Student Registration Only</Badge>
-            </div>
-            <CardTitle className="text-xl">Create Student Account</CardTitle>
+          <CardHeader>
+            <CardTitle className="text-lg">Create student account</CardTitle>
             <CardDescription>
-              Administrator accounts are provisioned internally and cannot be registered
-              publicly.
+              Public registration is available for students only.
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-4">
             {apiError && (
               <Alert variant="error" title="Registration failed">
                 {apiError}
               </Alert>
             )}
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
               <Input
                 label="Full Name"
                 name="name"
                 type="text"
                 autoComplete="name"
                 placeholder="Aarav Sharma"
-                icon={User}
                 value={form.name}
                 onChange={handleChange}
                 error={errors.name}
@@ -133,7 +124,6 @@ export function RegisterPage() {
                 type="email"
                 autoComplete="email"
                 placeholder="student@campus.edu"
-                icon={Mail}
                 value={form.email}
                 onChange={handleChange}
                 error={errors.email}
@@ -141,11 +131,10 @@ export function RegisterPage() {
               />
 
               <Input
-                label="Department / Program"
+                label="Department"
                 name="department"
                 type="text"
                 placeholder="e.g., Computer Science (Optional)"
-                icon={Building}
                 value={form.department}
                 onChange={handleChange}
                 error={errors.department}
@@ -157,7 +146,6 @@ export function RegisterPage() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 placeholder="Minimum 8 characters"
-                icon={Lock}
                 value={form.password}
                 onChange={handleChange}
                 error={errors.password}
@@ -166,7 +154,7 @@ export function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="rounded-md p-1 text-slate-400 hover:text-slate-700"
+                    className="rounded p-1 text-slate-400 hover:text-slate-600"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (
@@ -184,7 +172,6 @@ export function RegisterPage() {
                 type={showConfirm ? 'text' : 'password'}
                 autoComplete="new-password"
                 placeholder="Re-enter password"
-                icon={Lock}
                 value={form.confirmPassword}
                 onChange={handleChange}
                 error={errors.confirmPassword}
@@ -193,7 +180,7 @@ export function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setShowConfirm((prev) => !prev)}
-                    className="rounded-md p-1 text-slate-400 hover:text-slate-700"
+                    className="rounded p-1 text-slate-400 hover:text-slate-600"
                     aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
                   >
                     {showConfirm ? (
@@ -205,18 +192,18 @@ export function RegisterPage() {
                 }
               />
 
-              <Button type="submit" className="w-full" size="lg" loading={submitting}>
-                Register Student Account
+              <Button type="submit" className="w-full" loading={submitting}>
+                Create Account
               </Button>
             </form>
 
-            <div className="border-t border-slate-100 pt-4 text-center text-sm text-slate-600">
+            <div className="border-t border-slate-100 pt-3 text-center text-xs text-slate-500">
               Already registered?{' '}
               <Link
                 to="/login"
-                className="font-semibold text-blue-700 hover:text-blue-800"
+                className="font-medium text-orange-600 hover:text-orange-700"
               >
-                Sign in here
+                Sign in
               </Link>
             </div>
           </CardContent>

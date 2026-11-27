@@ -1,43 +1,29 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import {
-  Activity,
-  Building2,
-  LayoutDashboard,
-  Menu,
-  ShieldCheck,
-  X,
-} from 'lucide-react';
-import { Badge } from '../components/ui/Badge.jsx';
+import { Activity, LayoutDashboard, Menu, X } from 'lucide-react';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
-  { to: '/system', label: 'System Diagnostics', icon: Activity },
+  { to: '/system', label: 'System Status', icon: Activity },
 ];
 
 export function AppShell() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between">
+    <div className="flex h-full flex-col justify-between bg-white">
       <div>
-        <div className="flex items-center gap-3 border-b border-slate-800 px-5 py-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
-            <Building2 className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-tight text-white">
-              CampusConnect AI
-            </p>
-            <p className="truncate text-[11px] text-slate-400">Smart Campus MVP</p>
-          </div>
+        <div className="flex h-14 items-center gap-2.5 border-b border-slate-200 px-4">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-orange-500 text-xs font-semibold text-white">
+            CC
+          </span>
+          <p className="truncate text-[13px] font-semibold text-slate-900">
+            CampusConnect
+          </p>
         </div>
 
-        <div className="px-3 py-4">
-          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Platform
-          </p>
-          <nav className="space-y-1" aria-label="Main navigation">
+        <div className="px-2.5 py-3">
+          <nav className="space-y-0.5" aria-label="Main navigation">
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -45,10 +31,10 @@ export function AppShell() {
                 end={to === '/'}
                 onClick={() => setMobileNavOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                  `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-blue-600/20 text-white ring-1 ring-inset ring-blue-500/40'
-                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                      ? 'bg-orange-50 text-orange-600'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                   }`
                 }
               >
@@ -59,76 +45,56 @@ export function AppShell() {
           </nav>
         </div>
       </div>
-
-      <div className="border-t border-slate-800 p-4">
-        <div className="rounded-xl bg-slate-800/70 p-3.5 text-xs text-slate-300">
-          <div className="flex items-center gap-2 font-medium text-white">
-            <ShieldCheck className="h-4 w-4 text-blue-400" aria-hidden="true" />
-            <span>Phase 1 Foundation</span>
-          </div>
-          <p className="mt-1 leading-relaxed text-slate-400">
-            Core UI shell, API diagnostics, and pluggable storage ready.
-          </p>
-        </div>
-      </div>
     </div>
   );
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 bg-slate-900 lg:block">{navContent}</aside>
+      <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white lg:block">
+        {navContent}
+      </aside>
 
-      {/* Mobile drawer */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-slate-900/30"
             onClick={() => setMobileNavOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-50 w-64 max-w-[80vw] bg-slate-900 shadow-xl">
+          <aside className="relative z-50 w-56 max-w-[80vw] border-r border-slate-200 bg-white">
             <button
               type="button"
               onClick={() => setMobileNavOpen(false)}
-              className="absolute top-4 right-3 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              className="absolute top-3.5 right-3 rounded-md p-1 text-slate-500 hover:bg-slate-100"
               aria-label="Close navigation menu"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
             {navContent}
           </aside>
         </div>
       )}
 
-      {/* Main content area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 lg:hidden"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
                 aria-label="Open navigation menu"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4" />
               </button>
-              <div>
-                <p className="text-sm font-semibold text-slate-900">
-                  CampusConnect AI
-                </p>
-                <p className="hidden text-xs text-slate-500 sm:block">
-                  One Platform. One Campus. Smarter Problem Solving.
-                </p>
-              </div>
+              <span className="text-[13px] font-semibold text-slate-900">
+                CampusConnect AI
+              </span>
             </div>
-
-            <Badge variant="info">Phase 1 &middot; Foundation</Badge>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
           <Outlet />
         </main>
       </div>

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
 import {
   CategoryBarChart,
   DepartmentVolumeChart,
@@ -38,20 +37,18 @@ export function AdminAnalyticsPage() {
   }, [loadAnalytics]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Campus Analytics
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Analytics
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Real-time MongoDB aggregations across categories, priorities, departments, and
-            resolution performance.
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            Aggregations across categories, priorities, departments, and resolution trends.
           </p>
         </div>
 
-        <Button variant="outline" onClick={loadAnalytics} loading={loading}>
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+        <Button size="sm" variant="outline" onClick={loadAnalytics} loading={loading}>
           Refresh
         </Button>
       </div>
@@ -61,7 +58,7 @@ export function AdminAnalyticsPage() {
       {!loading && error && (
         <Alert variant="error" title="Could not load analytics">
           <p>{error}</p>
-          <div className="mt-3">
+          <div className="mt-2.5">
             <Button size="sm" variant="outline" onClick={loadAnalytics}>
               Retry
             </Button>
@@ -71,8 +68,8 @@ export function AdminAnalyticsPage() {
 
       {!loading && !error && (!analytics || analytics.summary?.totalComplaints === 0) && (
         <EmptyState
-          title="No analytics data available yet"
-          description="Submit campus complaints to populate live category, priority, department, status, and monthly trend charts."
+          title="No analytics data yet"
+          description="Submit campus complaints to populate live charts."
         />
       )}
 
@@ -80,12 +77,12 @@ export function AdminAnalyticsPage() {
         <>
           <PerformanceMetricsRow performance={analytics.performance} />
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-5 lg:grid-cols-2">
             <CategoryBarChart data={analytics.byCategory || []} />
             <PriorityBarChart data={analytics.byPriority || []} />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-5 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <MonthlyTrendChart data={analytics.monthlyTrends || []} />
             </div>

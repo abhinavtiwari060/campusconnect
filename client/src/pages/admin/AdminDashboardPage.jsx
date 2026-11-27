@@ -1,16 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertOctagon,
-  ArrowRight,
-  CheckCircle2,
-  ClipboardCheck,
-  Clock,
-  RefreshCw,
-  UserCheck,
-  Wrench,
-} from 'lucide-react';
-import {
   CategoryBarChart,
   DepartmentVolumeChart,
   MonthlyTrendChart,
@@ -21,12 +11,7 @@ import {
 import { PageStateSkeleton } from '../../components/common/PageStateSkeleton.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '../../components/ui/Card.jsx';
+import { Card, CardHeader, CardTitle } from '../../components/ui/Card.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { StatCard } from '../../components/ui/StatCard.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
@@ -71,28 +56,26 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-5">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Campus Operations Dashboard
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Operations Dashboard
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Live MongoDB statistics, Recharts visualizations, and complaint operations.
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            Overview of campus complaints, department queues, and resolution metrics.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="outline" onClick={loadDashboard} loading={loading}>
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={loadDashboard} loading={loading}>
             Refresh
           </Button>
           <Link
             to="/admin/analytics"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white shadow-xs hover:bg-slate-800"
+            className="inline-flex h-8 items-center rounded-lg bg-orange-500 px-3 text-xs font-medium text-white transition-colors hover:bg-orange-600"
           >
-            Full Analytics
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Analytics
           </Link>
         </div>
       </div>
@@ -100,9 +83,9 @@ export function AdminDashboardPage() {
       {loading && <PageStateSkeleton />}
 
       {!loading && error && (
-        <Alert variant="error" title="Failed to load admin dashboard">
+        <Alert variant="error" title="Failed to load dashboard">
           <p>{error}</p>
-          <div className="mt-3">
+          <div className="mt-2.5">
             <Button size="sm" variant="outline" onClick={loadDashboard}>
               Retry
             </Button>
@@ -112,63 +95,30 @@ export function AdminDashboardPage() {
 
       {!loading && !error && (
         <>
-          {/* 6 Requested Dashboard Statistics */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <StatCard
-              label="Total"
-              value={summary.totalComplaints}
-              icon={ClipboardCheck}
-              tone="navy"
-            />
-            <StatCard
-              label="Pending"
-              value={summary.pending}
-              icon={Clock}
-              tone="amber"
-            />
-            <StatCard
-              label="Assigned"
-              value={summary.assigned}
-              icon={UserCheck}
-              tone="blue"
-            />
-            <StatCard
-              label="In Progress"
-              value={summary.inProgress}
-              icon={Wrench}
-              tone="blue"
-            />
-            <StatCard
-              label="Resolved"
-              value={summary.resolved}
-              icon={CheckCircle2}
-              tone="emerald"
-            />
-            <StatCard
-              label="Critical"
-              value={summary.critical}
-              icon={AlertOctagon}
-              tone="red"
-            />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <StatCard label="Total" value={summary.totalComplaints} tone="orange" />
+            <StatCard label="Pending" value={summary.pending} tone="amber" />
+            <StatCard label="Assigned" value={summary.assigned} tone="orange" />
+            <StatCard label="In Progress" value={summary.inProgress} tone="orange" />
+            <StatCard label="Resolved" value={summary.resolved} tone="emerald" />
+            <StatCard label="Critical" value={summary.critical} tone="red" />
           </div>
 
-          {/* Performance Metrics */}
           <PerformanceMetricsRow performance={analytics?.performance} />
 
           {summary.totalComplaints === 0 ? (
             <EmptyState
-              icon={ClipboardCheck}
-              title="No campus complaints logged yet"
-              description="Once students submit issues, all 5 analytics charts and the management queue will populate from MongoDB."
+              title="No complaints logged yet"
+              description="Analytics charts and the ticket queue will populate as students submit issues."
             />
           ) : (
             <>
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="grid gap-5 lg:grid-cols-2">
                 <CategoryBarChart data={analytics?.byCategory || []} />
                 <PriorityBarChart data={analytics?.byPriority || []} />
               </div>
 
-              <div className="grid gap-6 lg:grid-cols-3">
+              <div className="grid gap-5 lg:grid-cols-3">
                 <div className="lg:col-span-2">
                   <MonthlyTrendChart data={analytics?.monthlyTrends || []} />
                 </div>
@@ -179,57 +129,51 @@ export function AdminDashboardPage() {
 
               <Card className="overflow-hidden">
                 <CardHeader className="flex flex-row items-center justify-between gap-2">
-                  <div>
-                    <CardTitle>Recent Campus Complaints</CardTitle>
-                    <CardDescription>
-                      Click Inspect to assign department, update priority/status, or add
-                      remarks.
-                    </CardDescription>
-                  </div>
+                  <CardTitle>Recent Complaints</CardTitle>
                   <Link
                     to="/admin/complaints"
-                    className="text-xs font-semibold text-blue-700 hover:text-blue-800"
+                    className="text-xs font-medium text-orange-600 hover:text-orange-700"
                   >
-                    Manage all &rarr;
+                    Manage all
                   </Link>
                 </CardHeader>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[760px] text-left text-sm">
-                    <thead className="border-y border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <table className="w-full min-w-[680px] text-left text-[13px]">
+                    <thead className="border-y border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       <tr>
-                        <th className="px-6 py-3">ID &amp; Issue</th>
-                        <th className="px-6 py-3">Reporter</th>
-                        <th className="px-6 py-3">Department</th>
-                        <th className="px-6 py-3">Priority</th>
-                        <th className="px-6 py-3">Status</th>
-                        <th className="px-6 py-3 text-right">Action</th>
+                        <th className="px-4 py-2.5">ID &amp; Issue</th>
+                        <th className="px-4 py-2.5">Reporter</th>
+                        <th className="px-4 py-2.5">Department</th>
+                        <th className="px-4 py-2.5">Priority</th>
+                        <th className="px-4 py-2.5">Status</th>
+                        <th className="px-4 py-2.5 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 bg-white">
                       {complaints.map((item) => (
-                        <tr key={item._id || item.complaintId} className="hover:bg-slate-50/80">
-                          <td className="px-6 py-3.5">
-                            <p className="font-mono text-xs text-slate-500">
+                        <tr key={item._id || item.complaintId} className="hover:bg-slate-50/70">
+                          <td className="px-4 py-3">
+                            <p className="font-mono text-[11px] text-slate-400">
                               {item.complaintId}
                             </p>
                             <p className="font-medium text-slate-900">{item.title}</p>
                           </td>
-                          <td className="px-6 py-3.5 text-xs text-slate-600">
+                          <td className="px-4 py-3 text-xs text-slate-600">
                             {item.userId?.name || 'Student'}
                           </td>
-                          <td className="px-6 py-3.5 text-xs text-slate-600">
+                          <td className="px-4 py-3 text-xs text-slate-600">
                             {item.assignedDepartment}
                           </td>
-                          <td className="px-6 py-3.5">
+                          <td className="px-4 py-3">
                             <StatusBadge value={item.priority} />
                           </td>
-                          <td className="px-6 py-3.5">
+                          <td className="px-4 py-3">
                             <StatusBadge value={item.status} />
                           </td>
-                          <td className="px-6 py-3.5 text-right">
+                          <td className="px-4 py-3 text-right">
                             <Link
                               to={`/admin/complaints/${item.complaintId}`}
-                              className="inline-flex h-8 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                              className="inline-flex h-7 items-center rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:border-orange-300 hover:text-orange-600"
                             >
                               Inspect
                             </Link>

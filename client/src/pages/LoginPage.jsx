@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Alert } from '../components/ui/Alert.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import {
@@ -84,34 +84,30 @@ export function LoginPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md">
+    <div className="mx-auto flex max-w-6xl items-center justify-center px-4 py-12 sm:px-6">
+      <div className="w-full max-w-sm">
         <Card>
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <CardTitle className="text-xl">Sign in to CampusConnect AI</CardTitle>
+          <CardHeader>
+            <CardTitle className="text-lg">Sign in</CardTitle>
             <CardDescription>
-              Sign in with your student or administrator credentials.
+              Use your student or administrator credentials.
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-4">
             {apiError && (
               <Alert variant="error" title="Sign in failed">
                 {apiError}
               </Alert>
             )}
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
               <Input
                 label="University Email"
                 name="email"
                 type="email"
                 autoComplete="email"
                 placeholder="you@campus.edu"
-                icon={Mail}
                 value={form.email}
                 onChange={handleChange}
                 error={errors.email}
@@ -123,8 +119,7 @@ export function LoginPage() {
                 name="password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                placeholder="Enter your password"
-                icon={Lock}
+                placeholder="Enter password"
                 value={form.password}
                 onChange={handleChange}
                 error={errors.password}
@@ -133,7 +128,7 @@ export function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="rounded-md p-1 text-slate-400 hover:text-slate-700"
+                    className="rounded p-1 text-slate-400 hover:text-slate-600"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (
@@ -145,18 +140,18 @@ export function LoginPage() {
                 }
               />
 
-              <Button type="submit" className="w-full" size="lg" loading={submitting}>
+              <Button type="submit" className="w-full" loading={submitting}>
                 Sign In
               </Button>
             </form>
 
-            <div className="border-t border-slate-100 pt-4 text-center text-sm text-slate-600">
-              New student on campus?{' '}
+            <div className="border-t border-slate-100 pt-3 text-center text-xs text-slate-500">
+              New student?{' '}
               <Link
                 to="/register"
-                className="font-semibold text-blue-700 hover:text-blue-800"
+                className="font-medium text-orange-600 hover:text-orange-700"
               >
-                Create a student account
+                Create an account
               </Link>
             </div>
           </CardContent>

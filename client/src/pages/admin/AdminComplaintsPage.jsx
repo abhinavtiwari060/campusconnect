@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ChevronLeft,
-  ChevronRight,
-  ClipboardCheck,
-  RefreshCw,
-  Search,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { PageStateSkeleton } from '../../components/common/PageStateSkeleton.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -110,30 +104,28 @@ export function AdminComplaintsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            All Campus Complaints
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            All Complaints
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Server-side search, filtering, sorting, and pagination across all student
-            tickets.
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            Search, filter, and manage student tickets.
           </p>
         </div>
 
-        <Button variant="outline" onClick={loadComplaints} loading={loading}>
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+        <Button size="sm" variant="outline" onClick={loadComplaints} loading={loading}>
           Refresh
         </Button>
       </div>
 
       <Card>
-        <CardContent className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
+        <CardContent className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">
           <div className="md:col-span-3 lg:col-span-2">
             <Input
               label="Search"
-              placeholder="ID, title, location, or department..."
+              placeholder="ID, title, or location..."
               icon={Search}
               value={search}
               onChange={handleFilterChange(setSearch)}
@@ -161,14 +153,14 @@ export function AdminComplaintsPage() {
             onChange={handleFilterChange(setPriorityFilter)}
           />
           <Select
-            label="Sort By"
+            label="Sort"
             options={SORT_OPTIONS}
             value={sortOption}
             onChange={handleFilterChange(setSortOption)}
           />
           <div className="md:col-span-3 lg:col-span-2">
             <Select
-              label="Assigned Department"
+              label="Department"
               placeholder="All Departments"
               options={CAMPUS_DEPARTMENTS}
               value={departmentFilter}
@@ -181,9 +173,9 @@ export function AdminComplaintsPage() {
       {loading && <PageStateSkeleton />}
 
       {!loading && error && (
-        <Alert variant="error" title="Could not load campus complaints">
+        <Alert variant="error" title="Could not load complaints">
           <p>{error}</p>
-          <div className="mt-3">
+          <div className="mt-2.5">
             <Button size="sm" variant="outline" onClick={loadComplaints}>
               Retry
             </Button>
@@ -193,11 +185,10 @@ export function AdminComplaintsPage() {
 
       {!loading && !error && complaints.length === 0 && (
         <EmptyState
-          icon={ClipboardCheck}
-          title="No complaints match your criteria"
-          description="Try clearing active search or filter criteria to inspect all tickets."
+          title="No matching complaints"
+          description="Clear active filters to inspect all tickets."
           action={
-            <Button variant="outline" onClick={resetFilters}>
+            <Button size="sm" variant="outline" onClick={resetFilters}>
               Reset Filters
             </Button>
           }
@@ -207,49 +198,49 @@ export function AdminComplaintsPage() {
       {!loading && !error && complaints.length > 0 && (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <table className="w-full min-w-[700px] text-left text-[13px]">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-6 py-3.5">Ticket</th>
-                  <th className="px-6 py-3.5">Reporter &amp; Location</th>
-                  <th className="px-6 py-3.5">Category &amp; Dept.</th>
-                  <th className="px-6 py-3.5">Priority</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5 text-right">Details</th>
+                  <th className="px-4 py-2.5">Ticket</th>
+                  <th className="px-4 py-2.5">Reporter &amp; Location</th>
+                  <th className="px-4 py-2.5">Category &amp; Dept.</th>
+                  <th className="px-4 py-2.5">Priority</th>
+                  <th className="px-4 py-2.5">Status</th>
+                  <th className="px-4 py-2.5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
                 {complaints.map((item) => (
-                  <tr key={item._id || item.complaintId} className="hover:bg-slate-50/80">
-                    <td className="px-6 py-4">
-                      <p className="font-mono text-xs text-slate-500">
+                  <tr key={item._id || item.complaintId} className="hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
+                      <p className="font-mono text-[11px] text-slate-400">
                         {item.complaintId}
                       </p>
-                      <p className="font-semibold text-slate-900">{item.title}</p>
-                      <p className="mt-0.5 text-[11px] text-slate-400">
+                      <p className="font-medium text-slate-900">{item.title}</p>
+                      <p className="text-[11px] text-slate-400">
                         {formatDateTime(item.createdAt)}
                       </p>
                     </td>
-                    <td className="px-6 py-4 text-xs text-slate-600">
+                    <td className="px-4 py-3 text-xs text-slate-600">
                       <p className="font-medium text-slate-800">
                         {item.userId?.name || 'Student'}
                       </p>
-                      <p className="mt-0.5 text-slate-500">{item.location}</p>
+                      <p className="text-slate-500">{item.location}</p>
                     </td>
-                    <td className="px-6 py-4 text-xs text-slate-600">
+                    <td className="px-4 py-3 text-xs text-slate-600">
                       <p className="font-medium text-slate-800">{item.category}</p>
-                      <p className="mt-0.5 text-slate-500">{item.assignedDepartment}</p>
+                      <p className="text-slate-500">{item.assignedDepartment}</p>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3">
                       <StatusBadge value={item.priority} />
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3">
                       <StatusBadge value={item.status} />
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 py-3 text-right">
                       <Link
                         to={`/admin/complaints/${item.complaintId}`}
-                        className="inline-flex h-8 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="inline-flex h-7 items-center rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:border-orange-300 hover:text-orange-600"
                       >
                         Manage
                       </Link>
@@ -260,14 +251,12 @@ export function AdminComplaintsPage() {
             </table>
           </div>
 
-          {/* Pagination Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-6 py-3.5 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
             <span>
-              Showing page <strong>{pagination.page}</strong> of{' '}
-              <strong>{pagination.totalPages}</strong> ({pagination.totalItems} total
-              tickets)
+              Page <strong>{pagination.page}</strong> of{' '}
+              <strong>{pagination.totalPages}</strong> ({pagination.totalItems} total)
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Button
                 size="sm"
                 variant="outline"
@@ -275,7 +264,7 @@ export function AdminComplaintsPage() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Previous
+                Prev
               </Button>
               <Button
                 size="sm"

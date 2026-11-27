@@ -1,18 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  Building,
-  CheckCircle2,
-  Edit3,
-  ImagePlus,
-  Info,
-  QrCode,
-  Sparkles,
-  Tag,
-  Trash2,
-  UploadCloud,
-  Wrench,
-} from 'lucide-react';
+import { UploadCloud } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -79,6 +67,7 @@ export function ReportIssuePage() {
       active = false;
     };
   }, [qrTokenParam]);
+
   const [imageFile, setImageFile] = useState(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [errors, setErrors] = useState({});
@@ -140,7 +129,7 @@ export function ReportIssuePage() {
     const nextErrors = {};
     if (!form.description.trim() || form.description.trim().length < 10) {
       nextErrors.description =
-        'Provide at least 10 characters describing the issue so AI can analyze it.';
+        'Provide at least 10 characters so AI can analyze the issue.';
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -184,7 +173,7 @@ export function ReportIssuePage() {
     const nextErrors = {};
 
     if (!form.title.trim() || form.title.trim().length < 3) {
-      nextErrors.title = 'Title must be at least 3 characters (or click Analyze with Gemini AI to generate one).';
+      nextErrors.title = 'Title must be at least 3 characters.';
     }
     if (!form.description.trim() || form.description.trim().length < 10) {
       nextErrors.description = 'Description must be at least 10 characters.';
@@ -193,7 +182,7 @@ export function ReportIssuePage() {
       nextErrors.location = 'Please select a campus location.';
     }
     if (!form.category) {
-      nextErrors.category = 'Please select an issue category (or run AI analysis).';
+      nextErrors.category = 'Please select a category.';
     }
 
     setErrors(nextErrors);
@@ -240,59 +229,52 @@ export function ReportIssuePage() {
     : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Report a Campus Issue
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Report Issue
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Describe the problem and upload an optional photo—Gemini AI will classify,
-          prioritize, and route your request before you confirm submission.
+        <p className="mt-0.5 text-[13px] text-slate-500">
+          Describe the issue and optionally run AI triage before submitting.
         </p>
       </div>
 
       {qrLocationInfo && (
         <Alert variant="info" title="QR Location Verified">
-          <div className="flex flex-wrap items-center gap-2">
-            <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              Auto-populated from QR code: <strong>{qrLocationInfo.name}</strong> (
-              {qrLocationInfo.building} &middot; {qrLocationInfo.zone}).
-            </span>
-          </div>
+          Location pre-filled: <strong>{qrLocationInfo.name}</strong> (
+          {qrLocationInfo.building} &middot; {qrLocationInfo.zone}).
         </Alert>
       )}
 
       {qrError && (
-        <Alert variant="warning" title="Invalid or Tampered QR Location">
-          {qrError} Please select a valid campus location manually below.
+        <Alert variant="warning" title="Invalid QR Location">
+          {qrError} Select a valid location manually below.
         </Alert>
       )}
 
       {submittedComplaint && (
-        <Alert variant="success" title="Complaint saved to database">
-          <div className="space-y-2">
+        <Alert variant="success" title="Complaint submitted">
+          <div className="space-y-1.5">
             <p>
-              Tracking ID:{' '}
-              <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono font-semibold text-emerald-950">
+              ID:{' '}
+              <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono font-medium text-emerald-950">
                 {submittedComplaint.complaintId}
               </span>{' '}
-              &middot; Assigned to{' '}
-              <strong>{submittedComplaint.assignedDepartment}</strong> &middot; Priority:{' '}
-              <strong>{submittedComplaint.priority}</strong>
+              &middot; {submittedComplaint.assignedDepartment} &middot;{' '}
+              {submittedComplaint.priority}
             </p>
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="flex flex-wrap gap-3">
               <Link
                 to={`/student/complaints/${submittedComplaint.complaintId}`}
-                className="font-semibold text-emerald-950 underline hover:no-underline"
+                className="font-medium text-emerald-950 underline hover:no-underline"
               >
-                View Complaint Details &rarr;
+                View Details
               </Link>
               <Link
                 to="/student/complaints"
-                className="font-medium text-emerald-900 underline hover:no-underline"
+                className="text-emerald-900 underline hover:no-underline"
               >
-                Go to My Complaints
+                My Complaints
               </Link>
             </div>
           </div>
@@ -305,33 +287,31 @@ export function ReportIssuePage() {
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left Form */}
+      <div className="grid gap-5 lg:grid-cols-12">
         <Card className="lg:col-span-7">
           <CardHeader>
-            <CardTitle>1. Describe Issue &amp; Attach Photo</CardTitle>
+            <CardTitle>Issue Details</CardTitle>
             <CardDescription>
-              You can type only the description &amp; location and let Gemini AI generate
-              the title, category, priority, and department.
+              Enter a description and location, or let AI generate the title and routing.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-5">
-            <form id="complaint-form" onSubmit={handleSubmit} noValidate className="space-y-5">
+          <CardContent className="space-y-4">
+            <form id="complaint-form" onSubmit={handleSubmit} noValidate className="space-y-4">
               <Textarea
-                label="Detailed Description"
+                label="Description"
                 name="description"
                 rows={4}
-                placeholder="Describe what happened, room/floor details, equipment behavior, and any immediate hazard..."
+                placeholder="Describe the issue, room/floor, and any immediate hazard..."
                 value={form.description}
                 onChange={handleFieldChange}
                 error={errors.description}
-                helperText={`${form.description.length} characters (minimum 10)`}
+                helperText={`${form.description.length} characters (min 10)`}
                 required
               />
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 <Select
-                  label="Campus Location"
+                  label="Location"
                   name="location"
                   placeholder="Select location"
                   options={CAMPUS_LOCATIONS}
@@ -344,7 +324,7 @@ export function ReportIssuePage() {
                 <Select
                   label="Category"
                   name="category"
-                  placeholder="Auto-filled by AI or choose"
+                  placeholder="Auto-filled or choose"
                   options={COMPLAINT_CATEGORIES}
                   value={form.category}
                   onChange={handleFieldChange}
@@ -354,32 +334,26 @@ export function ReportIssuePage() {
               </div>
 
               <Input
-                label="Complaint Title"
+                label="Title"
                 name="title"
-                placeholder="Auto-generated by Gemini AI or enter your own title"
+                placeholder="Auto-generated by AI or enter title"
                 value={form.title}
                 onChange={handleFieldChange}
                 error={errors.title}
                 required
               />
 
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-700">
-                  Issue Photograph{' '}
-                  <span className="font-normal text-slate-400">
-                    (Optional, PNG/JPG/WEBP up to 5 MB)
-                  </span>
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-slate-700">
+                  Photo <span className="font-normal text-slate-400">(Optional, max 5 MB)</span>
                 </label>
 
                 {!imagePreviewUrl ? (
-                  <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-7 text-center transition-colors hover:border-blue-600 hover:bg-blue-50/30">
-                    <UploadCloud className="h-8 w-8 text-slate-400" aria-hidden="true" />
-                    <p className="mt-2 text-sm font-medium text-slate-700">
-                      Click to upload an issue photo
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      Gemini Vision combines photo observations with your description
-                    </p>
+                  <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-5 py-5 text-center transition-colors hover:border-orange-500 hover:bg-orange-50/30">
+                    <UploadCloud className="h-6 w-6 text-slate-400" aria-hidden="true" />
+                    <span className="mt-1.5 text-xs font-medium text-slate-600">
+                      Click to upload PNG, JPG, or WEBP
+                    </span>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
@@ -388,24 +362,22 @@ export function ReportIssuePage() {
                     />
                   </label>
                 ) : (
-                  <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                  <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
                     <img
                       src={imagePreviewUrl}
                       alt="Uploaded issue preview"
-                      className="max-h-64 w-full object-cover"
+                      className="max-h-56 w-full object-cover"
                     />
-                    <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2.5 text-xs">
-                      <div className="flex items-center gap-2 truncate text-slate-600">
-                        <ImagePlus className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                        <span className="truncate font-medium">{imageFile?.name}</span>
-                      </div>
+                    <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-3.5 py-2 text-xs">
+                      <span className="truncate font-medium text-slate-600">
+                        {imageFile?.name}
+                      </span>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={handleRemoveImage}
                         className="text-red-600 hover:bg-red-50 hover:text-red-700"
                       >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Remove
                       </Button>
                     </div>
@@ -417,50 +389,42 @@ export function ReportIssuePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3.5">
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="outline"
                   onClick={handleAnalyze}
                   loading={aiLoading}
                 >
-                  <Sparkles className="h-4 w-4 text-blue-400" aria-hidden="true" />
-                  {aiResult ? 'Re-Analyze with AI' : 'Analyze with Gemini AI'}
+                  {aiResult ? 'Re-Analyze' : 'Analyze with AI'}
                 </Button>
 
-                <Button type="submit" size="lg" loading={submitting}>
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  Confirm &amp; Submit
+                <Button type="submit" loading={submitting}>
+                  Submit Complaint
                 </Button>
               </div>
             </form>
           </CardContent>
         </Card>
 
-        {/* Right AI Analysis Panel */}
         <div className="space-y-4 lg:col-span-5">
-          <Card className="border-slate-200">
+          <Card>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                  <CardTitle>2. AI Analysis &amp; Routing Panel</CardTitle>
-                </div>
+                <CardTitle>AI Triage Preview</CardTitle>
                 {aiResult && (
                   <Badge variant={aiResult.source === 'gemini' ? 'info' : 'warning'}>
                     {aiResult.analysisLabel ||
-                      (aiResult.source === 'gemini'
-                        ? 'Gemini AI'
-                        : 'Rule-Based Analysis')}
+                      (aiResult.source === 'gemini' ? 'Gemini AI' : 'Rule-Based')}
                   </Badge>
                 )}
               </div>
               <CardDescription>
-                Review extracted suggestions, edit if needed, and confirm submission.
+                Review or adjust AI suggestions before submitting.
               </CardDescription>
             </CardHeader>
 
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3.5">
               {aiError && (
                 <Alert variant="error" title="AI Analysis Error">
                   {aiError}
@@ -469,132 +433,98 @@ export function ReportIssuePage() {
 
               {aiLoading && (
                 <div
-                  className="space-y-4 rounded-2xl border border-blue-200 bg-blue-50/50 p-5"
+                  className="space-y-3 rounded-lg border border-orange-200 bg-orange-50/40 p-4"
                   aria-live="polite"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 text-white animate-pulse">
-                      <Sparkles className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">
-                        Analyzing complaint input...
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Extracting title, category, priority, department, and action plan
-                      </p>
-                    </div>
-                  </div>
-                  <div className="space-y-2.5 animate-pulse">
-                    <div className="h-4 w-3/4 rounded bg-blue-200/70" />
-                    <div className="h-14 rounded-xl bg-blue-100/80" />
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="h-12 rounded-xl bg-blue-100/80" />
-                      <div className="h-12 rounded-xl bg-blue-100/80" />
-                    </div>
+                  <p className="text-xs font-medium text-slate-800">
+                    Analyzing complaint...
+                  </p>
+                  <div className="space-y-2 animate-pulse">
+                    <div className="h-3.5 w-3/4 rounded bg-orange-200/70" />
+                    <div className="h-10 rounded-lg bg-orange-100/80" />
                   </div>
                 </div>
               )}
 
               {!aiLoading && !aiResult && (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-                  <Sparkles
-                    className="mx-auto h-7 w-7 text-blue-700"
-                    aria-hidden="true"
-                  />
-                  <p className="mt-2 text-sm font-semibold text-slate-900">
-                    Ready for Gemini Analysis
+                <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
+                  <p className="text-[13px] font-medium text-slate-800">
+                    No analysis yet
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                    Enter your issue description (and optional image), then click{' '}
-                    <strong>Analyze with Gemini AI</strong> to inspect automated
-                    suggestions before saving.
+                  <p className="mt-1 text-xs text-slate-500">
+                    Click <strong>Analyze with AI</strong> to preview title, priority, and
+                    department routing.
                   </p>
                 </div>
               )}
 
               {!aiLoading && aiResult && (
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   {aiResult.notice && (
                     <Alert
                       variant={aiResult.source === 'gemini' ? 'info' : 'warning'}
                       title={
                         aiResult.source === 'gemini'
-                          ? 'Gemini AI Result'
-                          : 'Rule-Based Fallback Used'
+                          ? 'Gemini AI'
+                          : 'Rule-Based Fallback'
                       }
                     >
                       {aiResult.notice}
                     </Alert>
                   )}
 
-                  {/* Extracted Title & Summary */}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2">
+                  <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                        AI-Generated Title
+                      <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                        Suggested Title
                       </span>
                       <button
                         type="button"
                         onClick={() => setEditingSuggestions((prev) => !prev)}
-                        className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800"
+                        className="cursor-pointer text-xs font-medium text-orange-600 hover:text-orange-700"
                       >
-                        <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                        {editingSuggestions ? 'Done Editing' : 'Edit Suggestions'}
+                        {editingSuggestions ? 'Done' : 'Edit'}
                       </button>
                     </div>
-                    <p className="text-sm font-semibold text-slate-900">{form.title}</p>
-                    <p className="text-xs leading-relaxed text-slate-600">
-                      {aiResult.summary}
+                    <p className="text-[13px] font-semibold text-slate-900">
+                      {form.title}
                     </p>
+                    <p className="text-xs text-slate-600">{aiResult.summary}</p>
                   </div>
 
-                  {/* Category / Priority / Department Grid */}
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                        <Tag className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
-                        Category
-                      </div>
-                      <p className="mt-1.5 text-sm font-semibold text-slate-900">
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="rounded-lg border border-slate-200 bg-white p-3">
+                      <p className="text-[11px] font-medium text-slate-500">Category</p>
+                      <p className="mt-0.5 text-[13px] font-medium text-slate-900">
                         {form.category}
                       </p>
                     </div>
-
-                    <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                        <Info className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
-                        Priority
-                      </div>
-                      <div className="mt-1.5">
+                    <div className="rounded-lg border border-slate-200 bg-white p-3">
+                      <p className="text-[11px] font-medium text-slate-500">Priority</p>
+                      <div className="mt-1">
                         <StatusBadge value={form.priority || aiResult.priority} />
                       </div>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                      <Building className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
-                      Suggested Department
-                    </div>
-                    <p className="mt-1 text-sm font-semibold text-slate-900">
+                  <div className="rounded-lg border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] font-medium text-slate-500">
+                      Department
+                    </p>
+                    <p className="mt-0.5 text-[13px] font-medium text-slate-900">
                       {form.assignedDepartment || aiResult.department}
                     </p>
                   </div>
 
-                  {/* Inline Edit Suggestions Panel */}
                   {editingSuggestions && (
-                    <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/40 p-4">
-                      <p className="text-xs font-semibold text-slate-900">
-                        Adjust Suggestions Before Confirming
-                      </p>
+                    <div className="space-y-3 rounded-lg border border-orange-200 bg-orange-50/30 p-3.5">
                       <Input
-                        label="Confirmed Title"
+                        label="Title"
                         name="title"
                         value={form.title}
                         onChange={handleFieldChange}
                       />
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid gap-2.5 sm:grid-cols-2">
                         <Select
                           label="Category"
                           name="category"
@@ -620,33 +550,25 @@ export function ReportIssuePage() {
                     </div>
                   )}
 
-                  {/* Recommended Action & Explanation */}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5 text-xs">
+                  <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs">
                     <div>
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
-                        <Wrench className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
-                        Recommended Action
-                      </span>
-                      <p className="mt-1 text-slate-600">{aiResult.recommendedAction}</p>
+                      <span className="font-medium text-slate-800">Recommended Action: </span>
+                      <span className="text-slate-600">{aiResult.recommendedAction}</span>
                     </div>
-                    <div className="border-t border-slate-200 pt-2.5">
-                      <span className="font-semibold text-slate-900">
-                        Classification Explanation
-                      </span>
-                      <p className="mt-1 text-slate-600">{aiResult.reason}</p>
+                    <div>
+                      <span className="font-medium text-slate-800">Reason: </span>
+                      <span className="text-slate-600">{aiResult.reason}</span>
                     </div>
-                    <div className="border-t border-slate-200 pt-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-slate-900">
-                          Confidence Score
-                        </span>
-                        <span className="font-mono font-semibold text-slate-900">
+                    <div className="pt-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-medium text-slate-700">Confidence</span>
+                        <span className="font-mono font-medium text-slate-900">
                           {confidencePercent}%
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200">
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200">
                         <div
-                          className="h-full rounded-full bg-blue-700 transition-all"
+                          className="h-full rounded-full bg-orange-500 transition-all"
                           style={{ width: `${confidencePercent}%` }}
                         />
                       </div>
@@ -657,11 +579,9 @@ export function ReportIssuePage() {
                     type="submit"
                     form="complaint-form"
                     className="w-full"
-                    size="lg"
                     loading={submitting}
                   >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    Confirm &amp; Submit Complaint
+                    Confirm &amp; Submit
                   </Button>
                 </div>
               )}

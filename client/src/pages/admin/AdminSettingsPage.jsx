@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -39,28 +38,26 @@ export function AdminSettingsPage() {
   }, [loadHealth]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Admin Settings &amp; Runtime Status
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Settings &amp; Status
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Inspect active administrator identity, AI configuration, and storage policy.
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            Active administrator identity, AI config, and storage status.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <Button variant="outline" onClick={loadHealth} loading={loading}>
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Refresh Status
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={loadHealth} loading={loading}>
+            Refresh
           </Button>
           <Link
             to="/system"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800"
+            className="inline-flex h-8 items-center rounded-lg bg-orange-500 px-3 text-xs font-medium text-white transition-colors hover:bg-orange-600"
           >
-            <Activity className="h-4 w-4" aria-hidden="true" />
-            Full Diagnostics
+            System Diagnostics
           </Link>
         </div>
       </div>
@@ -71,27 +68,27 @@ export function AdminSettingsPage() {
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Active Server Configuration</CardTitle>
-            <CardDescription>
-              Live diagnostics reported by GET /api/health (secrets never exposed)
-            </CardDescription>
+            <CardTitle>Server Configuration</CardTitle>
+            <CardDescription>Live diagnostics from GET /api/health</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="divide-y divide-slate-100 p-0 text-[13px]">
             {loading ? (
-              <Spinner label="Loading server configuration..." />
+              <div className="p-5">
+                <Spinner label="Loading configuration..." />
+              </div>
             ) : health ? (
-              <div className="space-y-3 text-sm text-slate-600">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                  <span>Signed-in Administrator</span>
-                  <span className="font-semibold text-slate-900">
+              <>
+                <div className="flex items-center justify-between px-5 py-3">
+                  <span className="text-slate-500">Administrator</span>
+                  <span className="font-medium text-slate-900">
                     {user?.name} ({user?.email})
                   </span>
                 </div>
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                  <span>Database Status</span>
+                <div className="flex items-center justify-between px-5 py-3">
+                  <span className="text-slate-500">Database</span>
                   <Badge
                     variant={
                       health.database?.state === 'connected' ? 'success' : 'warning'
@@ -100,44 +97,36 @@ export function AdminSettingsPage() {
                     {health.database?.state}
                   </Badge>
                 </div>
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                  <span>Configured Gemini Model</span>
+                <div className="flex items-center justify-between px-5 py-3">
+                  <span className="text-slate-500">Gemini Model</span>
                   <Badge variant={health.ai?.configured ? 'info' : 'warning'}>
                     {health.ai?.model} (
                     {health.ai?.configured ? 'Key Set' : 'Fallback Active'})
                   </Badge>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span>Storage Provider</span>
-                  <span className="font-semibold capitalize text-slate-900">
+                <div className="flex items-center justify-between px-5 py-3">
+                  <span className="text-slate-500">Storage</span>
+                  <span className="font-medium capitalize text-slate-900">
                     {health.storage?.provider} (Max {health.storage?.maxFileSizeMb} MB)
                   </span>
                 </div>
-              </div>
+              </>
             ) : null}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-blue-700" aria-hidden="true" />
-              <CardTitle>AI &amp; Storage Policy</CardTitle>
-            </div>
+            <CardTitle>Policy Notes</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 text-xs leading-relaxed text-slate-600">
+          <CardContent className="space-y-2.5 text-xs leading-relaxed text-slate-600">
             <p>
-              <strong>Gemini Model:</strong> Configured exclusively through server
-              environment variables (<code>GEMINI_MODEL</code>) to stay within free-tier
-              quotas.
+              <strong className="text-slate-800">Gemini Model:</strong> Configured via
+              server environment variables with automatic rule-based fallback.
             </p>
             <p>
-              <strong>Fallback Guarantee:</strong> Rule-based classification activates
-              automatically when Gemini is unavailable or quota-limited.
-            </p>
-            <p>
-              <strong>Cloud Storage Notice:</strong> Local disk uploads are ephemeral on
-              free cloud platforms (e.g. Render) when containers restart.
+              <strong className="text-slate-800">Storage:</strong> Local disk uploads are
+              ephemeral on free-tier cloud hosts across restarts.
             </p>
           </CardContent>
         </Card>

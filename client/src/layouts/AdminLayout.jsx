@@ -2,11 +2,9 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
-  Building2,
   ClipboardCheck,
   Info,
   LayoutDashboard,
-  LogOut,
   Menu,
   Network,
   PackageSearch,
@@ -14,21 +12,20 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import { Badge } from '../components/ui/Badge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const ADMIN_NAV = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/complaints', label: 'All Complaints', icon: ClipboardCheck },
+  { to: '/admin/complaints', label: 'Complaints', icon: ClipboardCheck },
   { to: '/admin/departments', label: 'Departments', icon: Network },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/admin/campus-info', label: 'Campus Information', icon: Info },
+  { to: '/admin/campus-info', label: 'Campus Info', icon: Info },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 const OPTIONAL_ADMIN_NAV = [
-  { to: '/admin/qr-codes', label: 'QR Location Codes', icon: QrCode },
-  { to: '/admin/lost-found', label: 'Lost & Found Mod', icon: PackageSearch },
+  { to: '/admin/qr-codes', label: 'QR Codes', icon: QrCode },
+  { to: '/admin/lost-found', label: 'Lost & Found', icon: PackageSearch },
 ];
 
 export function AdminLayout() {
@@ -43,37 +40,39 @@ export function AdminLayout() {
   };
 
   const sidebarBody = (
-    <div className="flex h-full flex-col justify-between">
+    <div className="flex h-full flex-col justify-between bg-white">
       <div>
         <Link
           to="/"
-          className="flex items-center gap-3 border-b border-slate-800 px-5 py-5"
+          className="flex h-14 items-center gap-2.5 border-b border-slate-200 px-4"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
-            <Building2 className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-orange-500 text-xs font-semibold text-white">
+            CC
+          </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">CampusConnect AI</p>
-            <p className="truncate text-[11px] text-slate-400">Admin Console</p>
+            <p className="truncate text-[13px] font-semibold text-slate-900">
+              CampusConnect
+            </p>
+            <p className="truncate text-[11px] text-slate-500">Admin Console</p>
           </div>
         </Link>
 
-        <div className="px-3 py-4 space-y-5">
+        <div className="space-y-4 px-2.5 py-3">
           <div>
-            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Administration
+            <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              Operations
             </p>
-            <nav className="space-y-1" aria-label="Admin navigation">
+            <nav className="space-y-0.5" aria-label="Admin navigation">
               {ADMIN_NAV.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                       isActive
-                        ? 'bg-blue-600/20 text-white ring-1 ring-inset ring-blue-500/40'
-                        : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                        ? 'bg-orange-50 text-orange-600'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }`
                   }
                 >
@@ -85,20 +84,20 @@ export function AdminLayout() {
           </div>
 
           <div>
-            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Smart Extensions
+            <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              Modules
             </p>
-            <nav className="space-y-1" aria-label="Admin extensions navigation">
+            <nav className="space-y-0.5" aria-label="Admin modules navigation">
               {OPTIONAL_ADMIN_NAV.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                       isActive
-                        ? 'bg-blue-600/20 text-white ring-1 ring-inset ring-blue-500/40'
-                        : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                        ? 'bg-orange-50 text-orange-600'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }`
                   }
                 >
@@ -111,21 +110,20 @@ export function AdminLayout() {
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-slate-800 p-4">
-        <div className="rounded-xl bg-slate-800/70 p-3 text-xs">
-          <p className="truncate font-semibold text-white">
+      <div className="space-y-2.5 border-t border-slate-200 p-3">
+        <div className="px-1 text-xs">
+          <p className="truncate font-medium text-slate-900">
             {user?.name || 'Administrator'}
           </p>
-          <p className="truncate text-slate-400">
+          <p className="truncate text-[11px] text-slate-500">
             {user?.department || user?.email || 'Campus Operations'}
           </p>
         </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-white"
+          className="flex w-full cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
         >
-          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           Sign Out
         </button>
       </div>
@@ -134,23 +132,25 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      <aside className="hidden w-64 shrink-0 bg-slate-950 lg:block">{sidebarBody}</aside>
+      <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white lg:block">
+        {sidebarBody}
+      </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-slate-900/30"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-50 w-64 max-w-[80vw] bg-slate-950 shadow-xl">
+          <aside className="relative z-50 w-56 max-w-[80vw] border-r border-slate-200 bg-white">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="absolute top-4 right-3 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              className="absolute top-3.5 right-3 rounded-md p-1 text-slate-500 hover:bg-slate-100"
               aria-label="Close admin sidebar"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
             {sidebarBody}
           </aside>
@@ -158,32 +158,29 @@ export function AdminLayout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 lg:hidden"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
                 aria-label="Open admin sidebar"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4" />
               </button>
-              <div>
-                <p className="text-sm font-semibold text-slate-900">
-                  Administration Console
-                </p>
-                <p className="hidden text-xs text-slate-500 sm:block">
-                  Campus Operations, Department Routing &amp; Analytics
-                </p>
-              </div>
+              <span className="text-[13px] font-semibold text-slate-900">
+                Administration Console
+              </span>
             </div>
 
-            <Badge variant="neutral">Administrator</Badge>
+            <span className="rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-medium text-orange-700">
+              Admin
+            </span>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
           <Outlet />
         </main>
       </div>

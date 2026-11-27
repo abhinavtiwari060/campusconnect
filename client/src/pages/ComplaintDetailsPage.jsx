@@ -1,17 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  ImageOff,
-  MapPin,
-  MessageSquare,
-  RefreshCw,
-  Save,
-  Sparkles,
-  User,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { PageStateSkeleton } from '../components/common/PageStateSkeleton.jsx';
 import { Alert } from '../components/ui/Alert.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
@@ -108,7 +97,7 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
         setUpdates((prev) => [...prev, data.update]);
       }
       setAdminForm((prev) => ({ ...prev, comment: '' }));
-      setSaveSuccess('Complaint status and history updated successfully.');
+      setSaveSuccess('Status and history updated.');
     } catch (err) {
       setSaveError(extractApiError(err));
     } finally {
@@ -118,12 +107,12 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         <Link
           to={backHref}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-orange-600"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to complaints
         </Link>
         <PageStateSkeleton />
@@ -133,18 +122,18 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
 
   if (error || !complaint) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         <Link
           to={backHref}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-orange-600"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to complaints
         </Link>
         {error ? (
-          <Alert variant="error" title="Could not load complaint details">
+          <Alert variant="error" title="Could not load complaint">
             <p>{error}</p>
-            <div className="mt-3 flex gap-2">
+            <div className="mt-2.5">
               <Button size="sm" variant="outline" onClick={loadDetails}>
                 Retry
               </Button>
@@ -152,12 +141,12 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
           </Alert>
         ) : (
           <EmptyState
-            title="Complaint record not found"
+            title="Complaint not found"
             description={`No ticket matched "${id}".`}
             action={
               <Link
                 to={backHref}
-                className="inline-flex h-10 items-center rounded-xl bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800"
+                className="inline-flex h-8 items-center rounded-lg bg-orange-500 px-3 text-xs font-medium text-white hover:bg-orange-600"
               >
                 Return to List
               </Link>
@@ -172,19 +161,18 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
   const reporterName = complaint.userId?.name || 'Student';
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={backHref}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-orange-600"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to {isAdmin ? 'All Complaints' : 'My Complaints'}
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Back to {isAdmin ? 'Complaints' : 'My Complaints'}
         </Link>
 
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={loadDetails}>
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             Refresh
           </Button>
           <StatusBadge value={complaint.priority} />
@@ -192,77 +180,53 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
         </div>
       </div>
 
-      {/* Main Header Card */}
       <Card>
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-3 p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="neutral" className="font-mono">
               {complaint.complaintId}
             </Badge>
             <Badge variant="info">{complaint.category}</Badge>
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
             {complaint.title}
           </h1>
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="text-[13px] leading-relaxed text-slate-600">
             {complaint.description}
           </p>
 
-          <div className="grid gap-3 border-t border-slate-100 pt-4 text-xs text-slate-600 sm:grid-cols-3">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-blue-700" aria-hidden="true" />
-              <span>{complaint.location}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <User className="h-4 w-4 text-blue-700" aria-hidden="true" />
-              <span>
-                {reporterName} &middot; {complaint.assignedDepartment}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-blue-700" aria-hidden="true" />
-              <span>Logged: {formatDateTime(complaint.createdAt)}</span>
-            </div>
+          <div className="flex flex-wrap gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <span>Location: {complaint.location}</span>
+            <span>
+              Reporter: {reporterName} &middot; {complaint.assignedDepartment}
+            </span>
+            <span>Logged: {formatDateTime(complaint.createdAt)}</span>
           </div>
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left 2 Columns: Photo + AI Analysis + Admin Controls + Comments */}
-        <div className="space-y-6 lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Uploaded Photograph</CardTitle>
-              <CardDescription>
-                Visual evidence attached for department inspection.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {resolvedImageUrl ? (
+      <div className="grid gap-5 lg:grid-cols-3">
+        <div className="space-y-5 lg:col-span-2">
+          {resolvedImageUrl && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Attached Photograph</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <img
                   src={resolvedImageUrl}
                   alt={complaint.title}
-                  className="max-h-96 w-full rounded-xl border border-slate-200 object-cover"
+                  className="max-h-80 w-full rounded-lg border border-slate-200 object-cover"
                 />
-              ) : (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 py-10 text-center text-slate-500">
-                  <ImageOff className="h-8 w-8 text-slate-400" aria-hidden="true" />
-                  <p className="mt-2 text-sm font-medium text-slate-700">
-                    No photograph uploaded with this complaint
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
 
           {complaint.aiAnalysis?.summary && (
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                    <CardTitle>AI Triage Summary</CardTitle>
-                  </div>
+                  <CardTitle>AI Triage Summary</CardTitle>
                   <Badge
                     variant={
                       complaint.aiAnalysis.source === 'gemini' ? 'info' : 'warning'
@@ -271,11 +235,11 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
                     {complaint.aiAnalysis.analysisLabel ||
                       (complaint.aiAnalysis.source === 'gemini'
                         ? 'Gemini AI'
-                        : 'Rule-Based Analysis')}
+                        : 'Rule-Based')}
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-2.5 text-sm text-slate-600">
+              <CardContent className="space-y-2 text-[13px] text-slate-600">
                 <p>{complaint.aiAnalysis.summary}</p>
                 {complaint.aiAnalysis.recommendedAction && (
                   <p className="text-xs text-slate-700">
@@ -284,12 +248,9 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
                   </p>
                 )}
                 {complaint.aiAnalysis.reason && (
-                  <p className="text-xs text-slate-600">
-                    <strong>Classification Reason:</strong> {complaint.aiAnalysis.reason}
+                  <p className="text-xs text-slate-500">
+                    <strong>Reason:</strong> {complaint.aiAnalysis.reason}
                   </p>
-                )}
-                {complaint.aiAnalysis.notice && (
-                  <p className="text-xs text-slate-400">{complaint.aiAnalysis.notice}</p>
                 )}
               </CardContent>
             </Card>
@@ -298,15 +259,14 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
           {isAdmin && (
             <Card>
               <CardHeader>
-                <CardTitle>Admin Triage &amp; Status Update</CardTitle>
+                <CardTitle>Update Status &amp; Routing</CardTitle>
                 <CardDescription>
-                  Assign department, update priority/status, and log a student-visible
-                  comment.
+                  Changes and remarks are visible to the reporting student.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3.5">
                 {saveSuccess && (
-                  <Alert variant="success" title="Update saved">
+                  <Alert variant="success" title="Saved">
                     {saveSuccess}
                   </Alert>
                 )}
@@ -316,8 +276,8 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
                   </Alert>
                 )}
 
-                <form onSubmit={handleAdminUpdate} className="space-y-4">
-                  <div className="grid gap-4 sm:grid-cols-3">
+                <form onSubmit={handleAdminUpdate} className="space-y-3.5">
+                  <div className="grid gap-3 sm:grid-cols-3">
                     <Select
                       label="Status"
                       name="status"
@@ -329,7 +289,7 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
                       }}
                     />
                     <Select
-                      label="Assigned Department"
+                      label="Department"
                       name="assignedDepartment"
                       options={CAMPUS_DEPARTMENTS}
                       value={adminForm.assignedDepartment}
@@ -354,10 +314,10 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
                   </div>
 
                   <Textarea
-                    label="Resolution Note / Comment"
+                    label="Remark / Resolution Note"
                     name="comment"
                     rows={3}
-                    placeholder="Add status details, technician assignment, or resolution notes..."
+                    placeholder="Add technician assignment or resolution notes..."
                     value={adminForm.comment}
                     onChange={(e) => {
                       setAdminForm((prev) => ({ ...prev, comment: e.target.value }));
@@ -366,48 +326,39 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
                   />
 
                   <Button type="submit" loading={saving}>
-                    <Save className="h-4 w-4" aria-hidden="true" />
-                    Save Status Update
+                    Save Update
                   </Button>
                 </form>
               </CardContent>
             </Card>
           )}
 
-          {/* Remarks & Updates */}
           <Card>
             <CardHeader>
-              <div className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                <CardTitle>Updates &amp; Comments</CardTitle>
-              </div>
-              <CardDescription>Chronological record of actions taken</CardDescription>
+              <CardTitle>Updates &amp; Comments</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-2.5">
               {updates.length === 0 ? (
-                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-                  No status updates recorded yet.
-                </p>
+                <p className="text-[13px] text-slate-500">No updates recorded yet.</p>
               ) : (
                 updates.map((upd) => (
                   <div
                     key={upd._id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-3.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-slate-900">
-                        {upd.updatedBy?.name || 'System'} (
-                        {upd.updatedBy?.role || 'system'})
+                      <span className="font-medium text-slate-900">
+                        {upd.updatedBy?.name || 'System'} ({upd.updatedBy?.role || 'system'})
                       </span>
                       <span className="text-slate-400">
                         {formatDateTime(upd.createdAt)}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs font-medium text-blue-700">
+                    <p className="mt-1 text-xs font-medium text-orange-600">
                       {upd.oldStatus} &rarr; {upd.newStatus}
                     </p>
                     {upd.comment && (
-                      <p className="mt-1.5 text-sm text-slate-700">{upd.comment}</p>
+                      <p className="mt-1 text-[13px] text-slate-700">{upd.comment}</p>
                     )}
                   </div>
                 ))
@@ -416,27 +367,23 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
           </Card>
         </div>
 
-        {/* Right Column: Status Timeline & Metadata */}
-        <div className="space-y-6">
+        <div className="space-y-5">
           <Card>
             <CardHeader>
-              <CardTitle>Status Timeline</CardTitle>
-              <CardDescription>Live milestone progression</CardDescription>
+              <CardTitle>Timeline</CardTitle>
             </CardHeader>
             <CardContent>
-              <ol className="space-y-4">
+              <ol className="space-y-3.5">
                 {updates.map((upd, index) => (
                   <li key={`tl-${upd._id}`} className="relative flex gap-3">
                     <div className="flex flex-col items-center">
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-700 text-white">
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </div>
+                      <div className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-orange-500" />
                       {index < updates.length - 1 && (
-                        <div className="mt-1 h-full w-0.5 bg-blue-200" />
+                        <div className="mt-1 h-full w-0.5 bg-orange-200" />
                       )}
                     </div>
-                    <div className="pb-2">
-                      <p className="text-sm font-semibold text-slate-900">
+                    <div className="pb-1">
+                      <p className="text-[13px] font-medium text-slate-900">
                         {upd.newStatus}
                       </p>
                       <p className="text-xs text-slate-500">
@@ -454,9 +401,9 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Complaint Summary</CardTitle>
+              <CardTitle>Summary</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2.5 text-xs text-slate-600">
+            <CardContent className="space-y-2 text-xs text-slate-600">
               <div className="flex justify-between gap-2">
                 <span>Created</span>
                 <span className="font-medium text-slate-900">
@@ -464,7 +411,7 @@ export function ComplaintDetailsPage({ portal = 'student' }) {
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span>Last Updated</span>
+                <span>Updated</span>
                 <span className="font-medium text-slate-900">
                   {formatDateTime(complaint.updatedAt)}
                 </span>

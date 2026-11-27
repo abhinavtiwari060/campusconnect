@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
 import { Alert } from '../components/ui/Alert.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
@@ -37,19 +36,18 @@ export function SystemStatusPage() {
   }, [loadDiagnostics]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            System Diagnostics
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            System Status
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Live verification of backend API, MongoDB Atlas, AI config, and local storage.
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            Live backend, database, AI, and storage health check.
           </p>
         </div>
 
-        <Button onClick={loadDiagnostics} loading={loading}>
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+        <Button size="sm" onClick={loadDiagnostics} loading={loading}>
           Run Check
         </Button>
       </div>
@@ -64,10 +62,8 @@ export function SystemStatusPage() {
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>GET /api/health Payload</CardTitle>
-              <CardDescription>
-                Real-time server diagnostics without exposing sensitive environment secrets.
-              </CardDescription>
+              <CardTitle>API Health Payload</CardTitle>
+              <CardDescription>GET /api/health</CardDescription>
             </div>
             {health && (
               <Badge variant={health.status === 'healthy' ? 'success' : 'warning'}>
@@ -78,13 +74,13 @@ export function SystemStatusPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <Spinner label="Fetching live diagnostics..." />
+            <Spinner label="Fetching diagnostics..." />
           ) : health ? (
-            <pre className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-950 p-4 text-xs leading-relaxed text-slate-100">
+            <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-800">
               {JSON.stringify(health, null, 2)}
             </pre>
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-[13px] text-slate-500">
               No response received from the backend server.
             </p>
           )}

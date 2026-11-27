@@ -10,34 +10,34 @@ export function Input({
 }) {
   const inputId = id || props.name;
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={inputId} className="block text-xs font-medium text-slate-700">
           {label}
-          {props.required && <span className="ml-0.5 text-red-600">*</span>}
+          {props.required && <span className="ml-0.5 text-orange-600">*</span>}
         </label>
       )}
       <div className="relative">
         {Icon && (
           <Icon
-            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
             aria-hidden="true"
           />
         )}
         <input
           id={inputId}
-          className={`block h-10 w-full rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 ${
-            Icon ? 'pl-10' : 'px-3.5'
-          } ${rightElement ? 'pr-10' : 'pr-3.5'} ${
+          className={`block h-9 w-full rounded-lg border bg-white text-[13px] text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 ${
+            Icon ? 'pl-9' : 'px-3'
+          } ${rightElement ? 'pr-9' : 'pr-3'} ${
             error
-              ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-              : 'border-slate-300 focus:border-blue-700 focus:ring-blue-600/20'
-          } ${className}`}
+              ? 'border-red-300 focus:border-red-500 focus:ring-red-500/15'
+              : 'border-slate-200 focus:border-orange-500 focus:ring-orange-500/15'
+            } ${className}`}
           aria-invalid={Boolean(error)}
           {...props}
         />
         {rightElement && (
-          <div className="absolute top-1/2 right-2.5 -translate-y-1/2">{rightElement}</div>
+          <div className="absolute top-1/2 right-2 -translate-y-1/2">{rightElement}</div>
         )}
       </div>
       {error ? (

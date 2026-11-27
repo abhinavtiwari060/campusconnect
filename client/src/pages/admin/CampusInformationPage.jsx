@@ -1,15 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Clock,
-  Edit3,
-  Info,
-  MapPin,
-  Phone,
-  PlusCircle,
-  RefreshCw,
-  Search,
-  Trash2,
-} from 'lucide-react';
+import { Search } from 'lucide-react';
 import { PageStateSkeleton } from '../../components/common/PageStateSkeleton.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -144,11 +134,11 @@ export function CampusInformationPage() {
         setItems((prev) =>
           prev.map((item) => (item._id === editingId ? res.item : item))
         );
-        setActionMessage('Campus directory entry updated.');
+        setActionMessage('Directory entry updated.');
       } else {
         const res = await createCampusInfo(payload);
         setItems((prev) => [...prev, res.item]);
-        setActionMessage('New campus directory entry added.');
+        setActionMessage('Directory entry added.');
       }
       setShowEditor(false);
       setEditingId(null);
@@ -166,39 +156,36 @@ export function CampusInformationPage() {
     try {
       await deleteCampusInfo(id);
       setItems((prev) => prev.filter((item) => item._id !== id));
-      setActionMessage('Campus directory entry removed.');
+      setActionMessage('Directory entry removed.');
     } catch (err) {
       setActionError(extractApiError(err));
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-5">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Campus Information Knowledge Base
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Campus Information
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage official campus locations, timings, and contacts used by the AI Campus
-            Assistant.
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            Manage locations, timings, and contacts used by the AI Assistant.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="outline" onClick={loadInfo} loading={loading}>
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={loadInfo} loading={loading}>
             Refresh
           </Button>
-          <Button onClick={openCreateForm}>
-            <PlusCircle className="h-4 w-4" aria-hidden="true" />
+          <Button size="sm" onClick={openCreateForm}>
             Add Entry
           </Button>
         </div>
       </div>
 
       {actionMessage && (
-        <Alert variant="success" title="Knowledge Base Updated">
+        <Alert variant="success" title="Updated">
           {actionMessage}
         </Alert>
       )}
@@ -211,18 +198,16 @@ export function CampusInformationPage() {
       {showEditor && (
         <Card>
           <CardHeader>
-            <CardTitle>
-              {editingId ? 'Edit Campus Information' : 'Add Campus Information Entry'}
-            </CardTitle>
+            <CardTitle>{editingId ? 'Edit Entry' : 'Add Entry'}</CardTitle>
             <CardDescription>
-              Saved changes immediately update what the AI Campus Assistant retrieves.
+              Saved changes update the AI Assistant knowledge base immediately.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSave} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <form onSubmit={handleSave} className="space-y-3.5">
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 <Input
-                  label="Facility / Office Title"
+                  label="Title"
                   name="title"
                   placeholder="e.g., University Central Library"
                   value={form.title}
@@ -233,7 +218,7 @@ export function CampusInformationPage() {
                 <Input
                   label="Category"
                   name="category"
-                  placeholder="e.g., Library, IT Support, Examination Department"
+                  placeholder="e.g., Library, IT Support"
                   value={form.category}
                   onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
                   error={formErrors.category}
@@ -245,14 +230,14 @@ export function CampusInformationPage() {
                 label="Description"
                 name="description"
                 rows={3}
-                placeholder="Services provided and key student instructions..."
+                placeholder="Services provided and instructions..."
                 value={form.description}
                 onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
                 error={formErrors.description}
                 required
               />
 
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-3.5 sm:grid-cols-3">
                 <Input
                   label="Location"
                   name="location"
@@ -272,7 +257,7 @@ export function CampusInformationPage() {
                   required
                 />
                 <Input
-                  label="Contact Information"
+                  label="Contact"
                   name="contactInformation"
                   placeholder="email@campus.edu | Ext. 1234"
                   value={form.contactInformation}
@@ -284,7 +269,7 @@ export function CampusInformationPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <Button type="submit" loading={saving}>
                   {editingId ? 'Save Changes' : 'Create Entry'}
                 </Button>
@@ -305,9 +290,9 @@ export function CampusInformationPage() {
       )}
 
       <Card>
-        <CardContent>
+        <CardContent className="p-3.5">
           <Input
-            placeholder="Search campus directory by title, category, or location..."
+            placeholder="Search directory by title, category, or location..."
             icon={Search}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -318,21 +303,20 @@ export function CampusInformationPage() {
       {loading && <PageStateSkeleton />}
 
       {!loading && error && (
-        <Alert variant="error" title="Could not load campus directory">
+        <Alert variant="error" title="Could not load directory">
           {error}
         </Alert>
       )}
 
       {!loading && !error && filteredItems.length === 0 && (
         <EmptyState
-          icon={Info}
-          title="No campus directory entries found"
-          description="Add entries above or run the campus-info seed script to populate sample records."
+          title="No entries found"
+          description="Add entries above to populate the campus directory."
         />
       )}
 
       {!loading && !error && filteredItems.length > 0 && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {filteredItems.map((item) => (
             <Card key={item._id}>
               <CardHeader>
@@ -343,31 +327,26 @@ export function CampusInformationPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant="info">{item.category}</Badge>
-                    {item.isSample && <Badge variant="warning">Sample Info</Badge>}
+                    {item.isSample && <Badge variant="warning">Sample</Badge>}
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-2.5 text-sm text-slate-600">
-                <div className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
-                  <span>{item.location}</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
-                  <span>{item.timings}</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
-                  <span>{item.contactInformation}</span>
-                </div>
+              <CardContent className="space-y-1.5 text-xs text-slate-600">
+                <p>
+                  <span className="font-medium text-slate-800">Location:</span>{' '}
+                  {item.location}
+                </p>
+                <p>
+                  <span className="font-medium text-slate-800">Timings:</span>{' '}
+                  {item.timings}
+                </p>
+                <p>
+                  <span className="font-medium text-slate-800">Contact:</span>{' '}
+                  {item.contactInformation}
+                </p>
 
-                <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => openEditForm(item)}
-                  >
-                    <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2.5">
+                  <Button size="sm" variant="outline" onClick={() => openEditForm(item)}>
                     Edit
                   </Button>
                   <Button
@@ -376,7 +355,6 @@ export function CampusInformationPage() {
                     className="text-red-600 hover:bg-red-50 hover:text-red-700"
                     onClick={() => handleDelete(item._id)}
                   >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Delete
                   </Button>
                 </div>
