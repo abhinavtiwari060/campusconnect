@@ -1,0 +1,12 @@
+{
+  "name": "campusconnect-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CampusConnect AI - One Platform. One Campus. Smarter Problem Solving.",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "test:server": "npm --prefix server test"
+  }
+}
