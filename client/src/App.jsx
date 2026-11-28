@@ -53,6 +53,11 @@ const ProfilePage = lazy(() =>
     default: m.ProfilePage,
   }))
 );
+const ClassroomAvailabilityPage = lazy(() =>
+  import('./pages/ClassroomAvailabilityPage.jsx').then((m) => ({
+    default: m.ClassroomAvailabilityPage,
+  }))
+);
 
 const AdminDashboardPage = lazy(() =>
   import('./pages/admin/AdminDashboardPage.jsx').then((m) => ({
@@ -134,6 +139,10 @@ export default function App() {
                   element={<ComplaintDetailsPage portal="student" />}
                 />
                 <Route path="assistant" element={<AiAssistantPage />} />
+                <Route
+                  path="classrooms"
+                  element={<ClassroomAvailabilityPage isAdmin={false} />}
+                />
                 <Route path="lost-found" element={<LostAndFoundPage />} />
                 <Route path="profile" element={<ProfilePage />} />
               </Route>
@@ -152,6 +161,10 @@ export default function App() {
                 <Route path="departments" element={<AdminDepartmentsPage />} />
                 <Route path="analytics" element={<AdminAnalyticsPage />} />
                 <Route path="campus-info" element={<CampusInformationPage />} />
+                <Route
+                  path="classrooms"
+                  element={<ClassroomAvailabilityPage isAdmin />}
+                />
                 <Route path="qr-codes" element={<QrLocationsPage />} />
                 <Route path="lost-found" element={<LostFoundModerationPage />} />
                 <Route path="settings" element={<AdminSettingsPage />} />

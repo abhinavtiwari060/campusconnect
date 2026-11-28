@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
+  Building2,
   ClipboardCheck,
   Info,
   LayoutDashboard,
@@ -19,6 +20,7 @@ const ADMIN_NAV = [
   { to: '/admin/complaints', label: 'Complaints', icon: ClipboardCheck },
   { to: '/admin/departments', label: 'Departments', icon: Network },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/admin/classrooms', label: 'Classrooms', icon: Building2 },
   { to: '/admin/campus-info', label: 'Campus Info', icon: Info },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];

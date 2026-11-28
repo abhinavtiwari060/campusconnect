@@ -10,7 +10,8 @@
     "start": "node src/index.js",
     "test": "node --test tests/**/*.test.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
-    "seed:campus-info": "node src/scripts/seedCampusInfo.js"
+    "seed:campus-info": "node src/scripts/seedCampusInfo.js",
+    "seed:classrooms": "node src/scripts/seedClassrooms.js"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Bot,
+  Building2,
   ClipboardList,
   LayoutDashboard,
   Menu,
@@ -14,6 +15,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const STUDENT_NAV = [
   { to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/student/classrooms', label: 'Classrooms', icon: Building2 },
   { to: '/student/report', label: 'Report Issue', icon: PlusCircle },
   { to: '/student/complaints', label: 'My Complaints', icon: ClipboardList },
   { to: '/student/assistant', label: 'AI Assistant', icon: Bot },

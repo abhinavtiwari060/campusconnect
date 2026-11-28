@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ClassroomSummaryWidget } from '../../components/classrooms/ClassroomSummaryWidget.jsx';
 import { PageStateSkeleton } from '../../components/common/PageStateSkeleton.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -115,18 +116,23 @@ export function StudentDashboardPage() {
           </div>
 
           {complaints.length === 0 ? (
-            <EmptyState
-              title="No complaints yet"
-              description="Submit your first campus issue and track its progress here."
-              action={
-                <Link
-                  to="/student/report"
-                  className="inline-flex h-9 items-center rounded-lg bg-orange-500 px-4 text-xs font-medium text-white hover:bg-orange-600"
-                >
-                  Report Issue
-                </Link>
-              }
-            />
+            <div className="grid gap-5 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <EmptyState
+                  title="No complaints yet"
+                  description="Submit your first campus issue and track its progress here."
+                  action={
+                    <Link
+                      to="/student/report"
+                      className="inline-flex h-9 items-center rounded-lg bg-orange-500 px-4 text-xs font-medium text-white hover:bg-orange-600"
+                    >
+                      Report Issue
+                    </Link>
+                  }
+                />
+              </div>
+              <ClassroomSummaryWidget portal="student" />
+            </div>
           ) : (
             <div className="grid gap-5 lg:grid-cols-3">
               <Card className="lg:col-span-2">
@@ -170,6 +176,8 @@ export function StudentDashboardPage() {
               </Card>
 
               <div className="space-y-4">
+                <ClassroomSummaryWidget portal="student" />
+
                 <Card>
                   <CardContent className="space-y-2.5 p-4">
                     <h2 className="text-[15px] font-semibold text-slate-900">

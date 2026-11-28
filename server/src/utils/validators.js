@@ -7,6 +7,9 @@ import {
   LOST_FOUND_TYPES,
 } from '../constants/campusConstants.js';
 import { ALL_CAMPUS_LOCATION_NAMES } from '../constants/campusLocations.js';
+import { CLASSROOM_TYPES } from '../models/Classroom.js';
+import { SCHEDULE_STATUSES } from '../models/ClassroomSchedule.js';
+import { parseTimeToMinutes } from '../services/classroomAvailabilityService.js';
 import { AppError } from './AppError.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -326,5 +329,135 @@ export function validateCampusInfoInput(body = {}) {
     location: body.location.trim(),
     timings: body.timings.trim(),
     contactInformation: body.contactInformation.trim(),
+  };
+}
+
+export function validateClassroomInput(body = {}) {
+  const errors = {};
+  const codeErr = requireString(body.roomCode, 'Room code', 2, 30);
+  if (codeErr) errors.roomCode = codeErr;
+
+  const nameErr = requireString(body.name, 'Classroom name', 2, 100);
+  if (nameErr) errors.name = nameErr;
+
+  const bldgErr = requireString(body.building, 'Building', 2, 100);
+  if (bldgErr) errors.building = bldgErr;
+
+  const floorNum = Number(body.floor);
+  if (
+    body.floor === undefined ||
+    body.floor === '' ||
+    body.floor === null ||
+    !Number.isInteger(floorNum) ||
+    floorNum < -2 ||
+    floorNum > 50
+  ) {
+    errors.floor = 'Floor must be an integer between -2 and 50.';
+  }
+
+  let capacity = null;
+  if (body.capacity !== undefined && body.capacity !== '' && body.capacity !== null) {
+    const capNum = Number(body.capacity);
+    if (!Number.isInteger(capNum) || capNum < 1 || capNum > 2000) {
+      errors.capacity = 'Capacity must be an integer between 1 and 2000.';
+    } else {
+      capacity = capNum;
+    }
+  }
+
+  const roomType = body.roomType || 'Classroom';
+  if (!CLASSROOM_TYPES.includes(roomType)) {
+    errors.roomType = `Room type must be one of: ${CLASSROOM_TYPES.join(', ')}.`;
+  }
+
+  assertValid(errors);
+
+  return {
+    roomCode: body.roomCode.trim().toUpperCase(),
+    name: body.name.trim(),
+    building: body.building.trim(),
+    floor: floorNum,
+    capacity,
+    roomType,
+  };
+}
+
+export function validateClassroomScheduleInput(body = {}) {
+  const errors = {};
+
+  if (body.courseCode !== undefined && typeof body.courseCode !== 'string') {
+    errors.courseCode = 'Course code must be a string.';
+  } else if (typeof body.courseCode === 'string' && body.courseCode.trim().length > 30) {
+    errors.courseCode = 'Course code cannot exceed 30 characters.';
+  }
+
+  const courseNameErr = requireString(body.courseName, 'Course or session name', 2, 120);
+  if (courseNameErr) errors.courseName = courseNameErr;
+
+  if (body.instructor !== undefined && typeof body.instructor !== 'string') {
+    errors.instructor = 'Instructor must be a string.';
+  } else if (typeof body.instructor === 'string' && body.instructor.trim().length > 80) {
+    errors.instructor = 'Instructor name cannot exceed 80 characters.';
+  }
+
+  const dayNum = Number(body.dayOfWeek);
+  if (
+    body.dayOfWeek === undefined ||
+    body.dayOfWeek === '' ||
+    body.dayOfWeek === null ||
+    !Number.isInteger(dayNum) ||
+    dayNum < 0 ||
+    dayNum > 6
+  ) {
+    errors.dayOfWeek = 'Day of week must be an integer from 0 (Sunday) to 6 (Saturday).';
+  }
+
+  const startMinutes = parseTimeToMinutes(body.startTime);
+  if (startMinutes === null) {
+    errors.startTime = 'Start time must be in 24-hour HH:MM format.';
+  }
+
+  const endMinutes = parseTimeToMinutes(body.endTime, { allow24: true });
+  if (endMinutes === null) {
+    errors.endTime = 'End time must be in 24-hour HH:MM format.';
+  }
+
+  if (startMinutes !== null && endMinutes !== null && endMinutes <= startMinutes) {
+    errors.endTime = 'End time must be strictly after start time.';
+  }
+
+  const status = body.status || 'Scheduled';
+  if (!SCHEDULE_STATUSES.includes(status)) {
+    errors.status = `Status must be one of: ${SCHEDULE_STATUSES.join(', ')}.`;
+  }
+
+  if (
+    body.cancellationReason !== undefined &&
+    typeof body.cancellationReason !== 'string'
+  ) {
+    errors.cancellationReason = 'Cancellation reason must be a string.';
+  } else if (
+    typeof body.cancellationReason === 'string' &&
+    body.cancellationReason.trim().length > 200
+  ) {
+    errors.cancellationReason = 'Cancellation reason cannot exceed 200 characters.';
+  }
+
+  assertValid(errors);
+
+  return {
+    courseCode: typeof body.courseCode === 'string' ? body.courseCode.trim().toUpperCase() : '',
+    courseName: body.courseName.trim(),
+    instructor: typeof body.instructor === 'string' ? body.instructor.trim() : '',
+    dayOfWeek: dayNum,
+    startTime: body.startTime.trim(),
+    endTime: body.endTime.trim(),
+    startMinutes,
+    endMinutes,
+    status,
+    cancellationReason:
+      typeof body.cancellationReason === 'string'
+        ? body.cancellationReason.trim()
+        : '',
   };
 }

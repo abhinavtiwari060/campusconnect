@@ -8,6 +8,7 @@ import {
   PriorityBarChart,
   StatusDistributionChart,
 } from '../../components/admin/AnalyticsCharts.jsx';
+import { ClassroomSummaryWidget } from '../../components/classrooms/ClassroomSummaryWidget.jsx';
 import { PageStateSkeleton } from '../../components/common/PageStateSkeleton.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -105,6 +106,8 @@ export function AdminDashboardPage() {
           </div>
 
           <PerformanceMetricsRow performance={analytics?.performance} />
+
+          <ClassroomSummaryWidget portal="admin" />
 
           {summary.totalComplaints === 0 ? (
             <EmptyState

@@ -9,6 +9,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import campusInfoRoutes from './routes/campusInfoRoutes.js';
+import classroomRoutes from './routes/classroomRoutes.js';
 import complaintRoutes from './routes/complaintRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import lostFoundRoutes from './routes/lostFoundRoutes.js';
@@ -72,6 +73,7 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
   app.use('/api/lost-found', lostFoundRoutes);
   app.use('/api/campus-info', campusInfoRoutes);
+  app.use('/api/classrooms', classroomRoutes);
   app.use('/api/qr', qrRoutes);
 
   app.use(notFoundHandler);
